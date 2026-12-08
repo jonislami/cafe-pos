@@ -47,7 +47,7 @@ export default function App() {
         if (result.valid) {
           setLicenseInfo(result)
           setScreen('login')
-        } else if (result.expired) {
+        } else if (result.expired || result.revoked) {
           setExpiredInfo(result)
           setScreen('license')
         } else {
@@ -60,6 +60,24 @@ export default function App() {
     }
     checkLic()
   }, [])
+
+  // Rikontrollo licencën çdo 15 minuta: kur skadon ose ndalohet gjatë punës,
+  // programi kalon te ekrani i licencës pa pritur rinisjen
+  useEffect(() => {
+    if (!['login', 'waiter', 'admin'].includes(screen)) return
+    const iv = setInterval(async () => {
+      try {
+        const result = await window.electronAPI?.checkLicense()
+        if (result && !result.valid && (result.expired || result.revoked)) {
+          setCurrentUser(null)
+          setLicenseInfo(null)
+          setExpiredInfo(result)
+          setScreen('license')
+        }
+      } catch(e) { /* pa lidhje me PC-në: provo herën tjetër */ }
+    }, 15 * 60 * 1000)
+    return () => clearInterval(iv)
+  }, [screen])
 
   function handleLogin(employee) {
     setCurrentUser(employee)

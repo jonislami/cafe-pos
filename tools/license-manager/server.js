@@ -1,0 +1,320 @@
+#!/usr/bin/env node
+// Paneli i licencave: menaxhimi i klientëve, krijimi i çelësave, zgjatja dhe ndalimi.
+// Nisja:  npm run licenses   (hapet vetë në shfletues)
+//
+// Punon VETËM në këtë kompjuter (127.0.0.1). Të dhënat e klientëve ruhen te
+//   %USERPROFILE%\.cafepos-license\clients.json
+// pranë çelësit privat — jashtë projektit, kurrë në git.
+// Në internet shkon vetëm lista e çelësave të ndaluar (licenses/revoked.json në
+// GitHub), që përmban vetëm SHA-256 të çelësave, pa emra klientësh.
+
+const http   = require('http')
+const crypto = require('crypto')
+const fs     = require('fs')
+const path   = require('path')
+const os     = require('os')
+const { execFile, exec } = require('child_process')
+const { validateKey, keyHash, base32Encode, formatKey, KEY_PREFIX, LIFETIME } = require('../../electron/license')
+
+const REPO         = 'jonislami/cafe-pos'
+const REVOKED_PATH = 'licenses/revoked.json'
+const PORT         = Number(process.env.CAFEPOS_LM_PORT) || 3940
+
+const DIR       = process.env.CAFEPOS_LICENSE_DIR || path.join(os.homedir(), '.cafepos-license')
+const KEY_PATH  = process.env.CAFEPOS_PRIVATE_KEY || path.join(DIR, 'private.pem')
+const DATA_PATH = path.join(DIR, 'clients.json')
+
+if (!fs.existsSync(KEY_PATH)) {
+  console.error(`Nuk u gjet çelësi privat: ${KEY_PATH}`)
+  console.error('Pa të nuk mund të krijohen licenca. Rikthe skedarin nga kopja rezervë.')
+  process.exit(1)
+}
+const privateKey = crypto.createPrivateKey(fs.readFileSync(KEY_PATH))
+const TOKEN = crypto.randomBytes(16).toString('hex')
+
+// ── Të dhënat ──────────────────────────────────────────────────────
+function load() {
+  try { return JSON.parse(fs.readFileSync(DATA_PATH, 'utf8')) }
+  catch(e) { return { nextId: 1, clients: [], published: [] } }
+}
+
+function save(data) {
+  // kopje rezervë e versionit të mëparshëm, për çdo rast
+  if (fs.existsSync(DATA_PATH)) fs.copyFileSync(DATA_PATH, DATA_PATH + '.bak')
+  const tmp = DATA_PATH + '.tmp'
+  fs.writeFileSync(tmp, JSON.stringify(data, null, 2))
+  fs.renameSync(tmp, DATA_PATH)
+}
+
+function today() {
+  const d = new Date()
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+
+function addMonths(dateStr, months) {
+  const [y, m, d] = dateStr.split('-').map(Number)
+  const target = new Date(y, m - 1 + months, 1)
+  const lastDay = new Date(target.getFullYear(), target.getMonth() + 1, 0).getDate()
+  target.setDate(Math.min(d, lastDay))
+  return `${target.getFullYear()}-${String(target.getMonth() + 1).padStart(2, '0')}-${String(target.getDate()).padStart(2, '0')}`
+}
+
+function signKey(customerName, expiryDate) {
+  const payload = Buffer.from(KEY_PREFIX + customerName + '|' + expiryDate, 'utf8')
+  const sig = crypto.sign(null, payload, privateKey)
+  const key = formatKey(base32Encode(Buffer.concat([payload, sig])))
+  if (!validateKey(key).valid && expiryDate >= today()) throw new Error('Çelësi i krijuar nuk u verifikua')
+  return key
+}
+
+// Emri në çelës: emri i klientit + numri, që dy klientë me të njëjtin emër
+// të mos marrin kurrë të njëjtin çelës (ndalimi i njërit nuk prek tjetrin)
+function keyName(c) {
+  return `${c.name} #${c.id}`
+}
+
+function currentKey(c) {
+  return c.keys[c.keys.length - 1] || null
+}
+
+function resolveExpiry(body, from) {
+  if (body.lifetime) return LIFETIME
+  if (body.date) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(body.date)) throw new Error('Data duhet të jetë VVVV-MM-DD')
+    return body.date
+  }
+  const months = Number(body.months)
+  if (!Number.isFinite(months) || months <= 0 || months > 120) throw new Error('Numri i muajve nuk është i saktë')
+  return addMonths(from, months)
+}
+
+function issueKey(c, expiry, note) {
+  const key = signKey(keyName(c), expiry)
+  c.keys.push({ key, expiry, issued: new Date().toISOString(), note: note || '' })
+  return key
+}
+
+// Lista e ndalimeve: të gjithë çelësat e klientëve të ndaluar
+function revokedHashes(data) {
+  const set = new Set()
+  for (const c of data.clients) {
+    if (c.stopped) for (const k of c.keys) set.add(keyHash(k.key))
+  }
+  for (const h of data.extraRevoked || []) set.add(h)
+  return [...set].sort()
+}
+
+function pendingPublish(data) {
+  const now = revokedHashes(data)
+  const pub = [...(data.published || [])].sort()
+  return now.length !== pub.length || now.some((h, i) => h !== pub[i])
+}
+
+function view(data) {
+  const t = today()
+  return {
+    pending: pendingPublish(data),
+    lastPublished: data.lastPublished || null,
+    clients: data.clients.map(c => {
+      const k = currentKey(c)
+      const expiry = k?.expiry || null
+      let status = 'active'
+      if (c.stopped) status = 'stopped'
+      else if (!expiry || expiry < t) status = 'expired'
+      else if (expiry !== LIFETIME) {
+        const days = Math.ceil((new Date(expiry) - new Date(t)) / 86400000)
+        if (days <= 14) status = 'expiring'
+      }
+      const daysLeft = expiry && expiry !== LIFETIME
+        ? Math.ceil((new Date(expiry) - new Date(t)) / 86400000) : null
+      return { ...c, key: k?.key || '', expiry, status, daysLeft, lifetime: expiry === LIFETIME }
+    }),
+  }
+}
+
+// ── Publikimi i listës së ndalimeve në GitHub (përmes `gh`) ─────────
+function gh(args, input) {
+  return new Promise((resolve, reject) => {
+    const p = execFile('gh', args, { windowsHide: true, maxBuffer: 10 * 1024 * 1024 }, (err, stdout, stderr) => {
+      if (err) reject(new Error((stderr || err.message).trim()))
+      else resolve(stdout)
+    })
+    if (input !== undefined) { p.stdin.write(input); p.stdin.end() }
+  })
+}
+
+async function publish(data) {
+  const hashes = revokedHashes(data)
+  if (process.env.CAFEPOS_LM_DRY) {   // vetëm për prova: mos shkruaj në GitHub
+    data.published = hashes; data.lastPublished = new Date().toISOString(); save(data); return
+  }
+  const content = JSON.stringify({ revoked: hashes }, null, 2) + '\n'
+
+  let sha
+  try {
+    sha = JSON.parse(await gh(['api', `repos/${REPO}/contents/${REVOKED_PATH}`])).sha
+  } catch(e) { sha = undefined }   // skedari s'ekziston ende
+
+  const body = {
+    message: `Licencat: përditëso listën e ndalimeve (${hashes.length})`,
+    content: Buffer.from(content).toString('base64'),
+    ...(sha ? { sha } : {}),
+  }
+  await gh(['api', '-X', 'PUT', `repos/${REPO}/contents/${REVOKED_PATH}`, '--input', '-'], JSON.stringify(body))
+
+  data.published = hashes
+  data.lastPublished = new Date().toISOString()
+  save(data)
+}
+
+// ── HTTP ───────────────────────────────────────────────────────────
+function send(res, status, body, type = 'application/json; charset=utf-8') {
+  res.writeHead(status, { 'Content-Type': type, 'Cache-Control': 'no-store' })
+  res.end(type.startsWith('application/json') ? JSON.stringify(body) : body)
+}
+
+function readJson(req) {
+  return new Promise((resolve, reject) => {
+    let s = ''
+    req.on('data', c => { s += c; if (s.length > 1e6) req.destroy() })
+    req.on('end', () => { try { resolve(s ? JSON.parse(s) : {}) } catch(e) { reject(new Error('JSON i pavlefshëm')) } })
+    req.on('error', reject)
+  })
+}
+
+function cleanName(name) {
+  const n = String(name || '').trim().replace(/\s+/g, ' ')
+  if (!n) throw new Error('Shkruani emrin e klientit')
+  if (n.includes('|') || n.includes('#')) throw new Error('Emri nuk mund të përmbajë "|" ose "#"')
+  if (n.length > 60) throw new Error('Emri është shumë i gjatë')
+  return n
+}
+
+async function handle(req, res) {
+  const url = new URL(req.url, 'http://127.0.0.1')
+
+  // Vetëm nga ky kompjuter dhe me adresën tonë (mbrojtje nga faqe të tjera në shfletues)
+  const host = String(req.headers.host || '')
+  if (host !== `127.0.0.1:${PORT}` && host !== `localhost:${PORT}`) return send(res, 403, { error: 'Forbidden' })
+
+  if (req.method === 'GET' && url.pathname === '/') {
+    const html = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8').replace('__TOKEN__', TOKEN)
+    return send(res, 200, html, 'text/html; charset=utf-8')
+  }
+
+  if (!url.pathname.startsWith('/api/')) return send(res, 404, { error: 'Not found' })
+  // Mbrojtje: vetëm faqja jonë (me tokenin) mund të thërrasë API-në
+  if (req.headers['x-token'] !== TOKEN) return send(res, 403, { error: 'Forbidden' })
+
+  const data = load()
+  const body = req.method === 'POST' ? await readJson(req) : {}
+  const parts = url.pathname.split('/').filter(Boolean)   // ['api', ...]
+  const find = id => {
+    const c = data.clients.find(x => x.id === Number(id))
+    if (!c) throw new Error('Klienti nuk u gjet')
+    return c
+  }
+
+  // GET /api/state
+  if (req.method === 'GET' && parts[1] === 'state') return send(res, 200, view(data))
+
+  // POST /api/clients — klient i ri + çelësi i parë
+  if (req.method === 'POST' && parts[1] === 'clients' && parts.length === 2) {
+    const c = {
+      id: data.nextId++, name: cleanName(body.name), phone: String(body.phone || '').trim(),
+      note: String(body.note || '').trim(), created: new Date().toISOString(), stopped: false, keys: [],
+    }
+    issueKey(c, resolveExpiry(body, today()), 'Çelësi i parë')
+    data.clients.push(c)
+    save(data)
+    return send(res, 200, view(data))
+  }
+
+  // POST /api/import — shto klient nga një çelës ekzistues
+  if (req.method === 'POST' && parts[1] === 'import') {
+    const key = String(body.key || '').trim()
+    const r = validateKey(key)
+    if (!r.customer) return send(res, 400, { error: 'Çelësi nuk është i vlefshëm' })
+    const c = {
+      id: data.nextId++, name: cleanName(String(r.customer).replace(/\s*#\d+$/, '').replace(/[|#]/g, '')),
+      phone: String(body.phone || '').trim(), note: String(body.note || '').trim(),
+      created: new Date().toISOString(), stopped: false,
+      keys: [{ key, expiry: r.expiry, issued: new Date().toISOString(), note: 'I importuar', imported: true }],
+    }
+    data.clients.push(c)
+    save(data)
+    return send(res, 200, view(data))
+  }
+
+  if (req.method === 'POST' && parts[1] === 'clients' && parts[2]) {
+    const c = find(parts[2])
+    const action = parts[3]
+
+    if (action === 'extend') {
+      const cur = currentKey(c)?.expiry
+      if (cur === LIFETIME && !body.date) throw new Error('Ky klient ka licencë pa afat')
+      // zgjatja fillon nga skadimi aktual (nëse s'ka skaduar), përndryshe nga sot
+      const from = cur && cur !== LIFETIME && cur > today() ? cur : today()
+      issueKey(c, resolveExpiry(body, from), body.months ? `+${body.months} muaj` : 'Zgjatje')
+    } else if (action === 'edit') {
+      if (body.name !== undefined && cleanName(body.name) !== c.name) {
+        c.name = cleanName(body.name)
+        // emri është brenda çelësit: krijo çelës të ri me emrin e ri, i njëjti afat
+        const cur = currentKey(c)
+        if (cur) issueKey(c, cur.expiry, 'Ndryshim emri')
+      }
+      if (body.phone !== undefined) c.phone = String(body.phone).trim()
+      if (body.note !== undefined) c.note = String(body.note).trim()
+    } else if (action === 'stop') {
+      c.stopped = true
+      c.stoppedAt = new Date().toISOString()
+    } else if (action === 'resume') {
+      c.stopped = false
+      c.stoppedAt = null
+    } else if (action === 'delete') {
+      // çelësat e klientit të fshirë mbeten të ndaluar nëse ishte i ndaluar
+      if (c.stopped) data.extraRevoked = [...new Set([...(data.extraRevoked || []), ...c.keys.map(k => keyHash(k.key))])]
+      data.clients = data.clients.filter(x => x !== c)
+    } else {
+      return send(res, 404, { error: 'Veprim i panjohur' })
+    }
+    save(data)
+
+    // ndalimi/rikthimi publikohen menjëherë
+    let publishError = null
+    if (action === 'stop' || action === 'resume') {
+      try { await publish(data) } catch(e) { publishError = e.message }
+    }
+    return send(res, 200, { ...view(data), publishError })
+  }
+
+  // POST /api/publish
+  if (req.method === 'POST' && parts[1] === 'publish') {
+    await publish(data)
+    return send(res, 200, view(data))
+  }
+
+  send(res, 404, { error: 'Not found' })
+}
+
+const server = http.createServer((req, res) => {
+  handle(req, res).catch(e => send(res, 400, { error: e.message || String(e) }))
+})
+
+server.listen(PORT, '127.0.0.1', () => {
+  const url = `http://127.0.0.1:${PORT}/`
+  console.log('')
+  console.log('Paneli i licencave CaféPOS po punon.')
+  console.log(`Hape në shfletues: ${url}`)
+  console.log(`Të dhënat: ${DATA_PATH}`)
+  console.log('Mbylle me Ctrl+C.')
+  if (!process.env.CAFEPOS_LM_NO_OPEN) {
+    if (process.platform === 'win32') exec(`start "" "${url}"`)
+    else exec(`xdg-open "${url}" || open "${url}"`)
+  }
+})
+server.on('error', e => {
+  if (e.code === 'EADDRINUSE') console.error(`Porta ${PORT} është e zënë: paneli ndoshta është hapur tashmë.`)
+  else console.error(e)
+  process.exit(1)
+})

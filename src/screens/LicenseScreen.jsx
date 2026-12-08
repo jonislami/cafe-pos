@@ -69,10 +69,10 @@ export default function LicenseScreen({ onActivated, expiredInfo }) {
             fontSize:12, color:'#ef4444'
           }}>
             <div style={{ fontWeight:700, marginBottom:2 }}>
-              {t.licenseExpired || 'License Expired'}
+              {expiredInfo.revoked ? 'Licenca është ndaluar' : (t.licenseExpired || 'License Expired')}
             </div>
             <div style={{ color:'#f87171' }}>
-              {t.licenseExpiredMsg || 'Your license expired on'} {expiredInfo.expiry}.<br/>
+              {!expiredInfo.revoked && <>{t.licenseExpiredMsg || 'Your license expired on'} {expiredInfo.expiry}.<br/></>}
               {t.contactProvider || 'Please contact your provider for a new key.'}
             </div>
           </div>

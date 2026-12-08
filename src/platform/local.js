@@ -68,6 +68,10 @@ export async function createLocalAPI() {
 
   try { closeStaleOrders(db) } catch(e) { console.error(e) }
 
+  // Lista e licencave të ndaluara: tani dhe çdo 3 orë (kur ka internet)
+  license.refreshRevoked()
+  setInterval(() => license.refreshRevoked(), 3 * 60 * 60 * 1000)
+
   const handlers = {}
   const ipc = { handle: (channel, fn) => { handlers[channel] = fn } }
   registerHandlers(ipc, db)

@@ -127,9 +127,57 @@ function validateKey(keyStr) {
   }
 }
 
+// ── Licencat e ndaluara ────────────────────────────────────────────
+// Lista mbahet në GitHub (licenses/revoked.json) nga paneli i licencave
+// (npm run licenses). Përmban vetëm SHA-256 të çelësave, jo emra klientësh.
+// Programi e shkarkon kur ka internet dhe ruan kopjen e fundit në disk,
+// që ndalimi të vlejë edhe kur interneti mungon më vonë.
+const REVOKED_URL = 'https://raw.githubusercontent.com/jonislami/cafe-pos/main/licenses/revoked.json'
+
+function normalizeKey(keyStr) {
+  return String(keyStr || '').toUpperCase().replace(/[^A-Z0-9]/g, '')
+}
+
+function keyHash(keyStr) {
+  return crypto.createHash('sha256').update(normalizeKey(keyStr)).digest('hex')
+}
+
+function revokedCachePath() {
+  return path.join(path.dirname(getLicensePath()), 'revoked.json')
+}
+
+function loadRevoked() {
+  try {
+    const data = JSON.parse(fs.readFileSync(revokedCachePath(), 'utf8'))
+    return new Set(Array.isArray(data.revoked) ? data.revoked : [])
+  } catch(e) { return new Set() }
+}
+
+async function refreshRevoked() {
+  try {
+    const ctrl = new AbortController()
+    const t = setTimeout(() => ctrl.abort(), 8000)
+    const res = await fetch(REVOKED_URL + '?t=' + Date.now(), { signal: ctrl.signal, cache: 'no-store' })
+    clearTimeout(t)
+    if (!res.ok) return false
+    const data = await res.json()
+    if (!Array.isArray(data.revoked)) return false
+    fs.writeFileSync(revokedCachePath(), JSON.stringify({ revoked: data.revoked, fetched: new Date().toISOString() }))
+    return true
+  } catch(e) { return false }   // pa internet: mbetet kopja e fundit
+}
+
+function applyRevocation(keyStr, result) {
+  if (result.valid && loadRevoked().has(keyHash(keyStr))) {
+    return { valid: false, revoked: true, reason: 'Licenca është ndaluar nga ofruesi', customer: result.customer, expiry: result.expiry }
+  }
+  return result
+}
+
 // ── Save license ───────────────────────────────────────────────────
 function saveLicense(keyStr) {
-  const result = validateKey(keyStr.trim())
+  const result = applyRevocation(keyStr, validateKey(keyStr.trim()))
+  if (result.revoked) return result
 
   if (!result.valid && !result.expired) return result
 
@@ -158,7 +206,7 @@ function checkLicense() {
     if (!saved.key) {
       return { valid: false, reason: 'Invalid license file' }
     }
-    return validateKey(saved.key)
+    return applyRevocation(saved.key, validateKey(saved.key))
   } catch(e) {
     return { valid: false, reason: 'License check failed: ' + e.message }
   }
@@ -173,4 +221,4 @@ function getLicenseInfo() {
   } catch(e) { return null }
 }
 
-module.exports = { validateKey, saveLicense, checkLicense, getLicenseInfo, base32Encode, formatKey, KEY_PREFIX, LIFETIME }
+module.exports = { validateKey, saveLicense, checkLicense, getLicenseInfo, refreshRevoked, keyHash, base32Encode, formatKey, KEY_PREFIX, LIFETIME }

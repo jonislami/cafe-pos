@@ -1,6 +1,6 @@
 {
   "name": "cafe-pos",
-  "version": "2.8.0",
+  "version": "2.9.0",
   "description": "CaféPOS - Point of Sale System",
   "main": "electron/main.js",
   "scripts": {
@@ -12,7 +12,8 @@
     "dist:sq": "npm run build:sq && electron-builder --config electron-builder.sq.js",
     "dist:all": "npm run dist:en && npm run dist:sq",
     "build:android": "cross-env VITE_LANG=sq vite build --outDir dist/android && cap sync android",
-    "android:open": "cap open android"
+    "android:open": "cap open android",
+    "licenses": "node tools/license-manager/server.js"
   },
   "keywords": [],
   "author": "",

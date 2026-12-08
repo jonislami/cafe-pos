@@ -75,6 +75,10 @@ app.whenReady().then(async () => {
   }
   createWindow()
 
+  // Lista e licencave të ndaluara: tani dhe çdo 3 orë (kur ka internet)
+  license.refreshRevoked()
+  setInterval(() => license.refreshRevoked(), 3 * 60 * 60 * 1000)
+
   try {
     tabletServer.start({
       handlers,

@@ -97,9 +97,45 @@ export function validateKey(keyStr) {
   }
 }
 
+// ── Licencat e ndaluara (njësoj si electron/license.js) ─────────────
+const REVOKED_URL = 'https://raw.githubusercontent.com/jonislami/cafe-pos/main/licenses/revoked.json'
+const REVOKED_KEY = 'cafepos_revoked'
+
+const toHexStr = b => Array.from(b, x => x.toString(16).padStart(2, '0')).join('')
+function keyHash(keyStr) {
+  const clean = String(keyStr || '').toUpperCase().replace(/[^A-Z0-9]/g, '')
+  return toHexStr(sha256(new TextEncoder().encode(clean)))
+}
+
+function loadRevoked() {
+  try { return new Set(JSON.parse(localStorage.getItem(REVOKED_KEY) || '[]')) } catch(e) { return new Set() }
+}
+
+export async function refreshRevoked() {
+  try {
+    const ctrl = new AbortController()
+    const t = setTimeout(() => ctrl.abort(), 8000)
+    const res = await fetch(REVOKED_URL + '?t=' + Date.now(), { signal: ctrl.signal, cache: 'no-store' })
+    clearTimeout(t)
+    if (!res.ok) return false
+    const data = await res.json()
+    if (!Array.isArray(data.revoked)) return false
+    localStorage.setItem(REVOKED_KEY, JSON.stringify(data.revoked))
+    return true
+  } catch(e) { return false }
+}
+
+function applyRevocation(keyStr, result) {
+  if (result.valid && loadRevoked().has(keyHash(keyStr))) {
+    return { valid: false, revoked: true, reason: 'Licenca është ndaluar nga ofruesi', customer: result.customer, expiry: result.expiry }
+  }
+  return result
+}
+
 export function saveLicense(keyStr) {
   const key = String(keyStr || '').trim()
-  const result = validateKey(key)
+  const result = applyRevocation(key, validateKey(key))
+  if (result.revoked) return result
   if (!result.valid && !result.expired) return result
   localStorage.setItem(STORE_KEY, JSON.stringify({
     key, customer: result.customer, expiry: result.expiry, activated: new Date().toISOString(),
@@ -114,5 +150,5 @@ export function getLicenseInfo() {
 export function checkLicense() {
   const saved = getLicenseInfo()
   if (!saved?.key) return { valid: false, reason: 'No license found' }
-  return validateKey(saved.key)
+  return applyRevocation(saved.key, validateKey(saved.key))
 }
