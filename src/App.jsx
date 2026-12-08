@@ -61,11 +61,18 @@ export default function App() {
     checkLic()
   }, [])
 
-  // Rikontrollo licencën çdo 15 minuta: kur skadon ose ndalohet gjatë punës,
-  // programi kalon te ekrani i licencës pa pritur rinisjen
+  // Rikontrollo licencën: kur skadon ose ndalohet gjatë punës, programi kalon
+  // te ekrani i licencës pa pritur rinisjen. Kontrollohet:
+  //  - menjëherë kur vjen lista e re e licencave të ndaluara
+  //  - kur aplikacioni rikthehet nga sfondi
+  //  - 20 sekonda pas nisjes (PC: lista shkarkohet gjatë nisjes)
+  //  - çdo 15 minuta
   useEffect(() => {
     if (!['login', 'waiter', 'admin'].includes(screen)) return
-    const iv = setInterval(async () => {
+    let busy = false
+    async function recheck() {
+      if (busy) return
+      busy = true
       try {
         const result = await window.electronAPI?.checkLicense()
         if (result && !result.valid && (result.expired || result.revoked)) {
@@ -75,8 +82,19 @@ export default function App() {
           setScreen('license')
         }
       } catch(e) { /* pa lidhje me PC-në: provo herën tjetër */ }
-    }, 15 * 60 * 1000)
-    return () => clearInterval(iv)
+      finally { busy = false }
+    }
+    const onVisible = () => { if (document.visibilityState === 'visible') setTimeout(recheck, 5000) }
+    window.addEventListener('cafepos-license-changed', recheck)
+    document.addEventListener('visibilitychange', onVisible)
+    const first = setTimeout(recheck, 20 * 1000)
+    const iv = setInterval(recheck, 15 * 60 * 1000)
+    return () => {
+      window.removeEventListener('cafepos-license-changed', recheck)
+      document.removeEventListener('visibilitychange', onVisible)
+      clearTimeout(first)
+      clearInterval(iv)
+    }
   }, [screen])
 
   function handleLogin(employee) {

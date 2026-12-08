@@ -121,6 +121,8 @@ export async function refreshRevoked() {
     const data = await res.json()
     if (!Array.isArray(data.revoked)) return false
     localStorage.setItem(REVOKED_KEY, JSON.stringify(data.revoked))
+    // njofto programin që ta rikontrollojë licencën menjëherë
+    window.dispatchEvent(new CustomEvent('cafepos-license-changed'))
     return true
   } catch(e) { return false }
 }

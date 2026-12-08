@@ -71,6 +71,10 @@ export async function createLocalAPI() {
   // Lista e licencave të ndaluara: tani dhe çdo 3 orë (kur ka internet)
   license.refreshRevoked()
   setInterval(() => license.refreshRevoked(), 3 * 60 * 60 * 1000)
+  // edhe kur aplikacioni rikthehet nga sfondi (Android nuk e rinis aplikacionin)
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') license.refreshRevoked()
+  })
 
   const handlers = {}
   const ipc = { handle: (channel, fn) => { handlers[channel] = fn } }
