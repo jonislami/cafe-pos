@@ -3,18 +3,46 @@ import LoginScreen   from './screens/LoginScreen'
 import WaiterScreen  from './screens/WaiterScreen'
 import AdminScreen   from './screens/AdminScreen'
 import LicenseScreen from './screens/LicenseScreen'
-import { useTranslation } from './LanguageContext'
+import DeviceSetupScreen from './screens/DeviceSetupScreen'
+import { initPlatform, getDeviceConfig, resetDeviceConfig } from './platform'
+import { useLang } from './lang/LangContext'
 
 export default function App() {
-  const { t } = useTranslation()
-  const [screen, setScreen]         = useState('checking')
+  const [screen, setScreen]           = useState('checking')
   const [currentUser, setCurrentUser] = useState(null)
   const [licenseInfo, setLicenseInfo] = useState(null)
   const [expiredInfo, setExpiredInfo] = useState(null)
+  const [mode, setMode]               = useState(null)
+  const [offline, setOffline]         = useState(false)
+  const t = useLang()
+
+  // Tableti i lidhur: shfaq paralajmërim kur humbet lidhja me PC-në
+  useEffect(() => {
+    const onConn = e => setOffline(!e.detail.ok)
+    const onBad  = () => setOffline(true)
+    window.addEventListener('cafepos-connection', onConn)
+    window.addEventListener('cafepos-badcode', onBad)
+    return () => {
+      window.removeEventListener('cafepos-connection', onConn)
+      window.removeEventListener('cafepos-badcode', onBad)
+    }
+  }, [])
+
+  function changeDevice() {
+    if (!confirm(t.devResetConfirm || 'Change how this tablet works?')) return
+    resetDeviceConfig()
+    location.reload()
+  }
 
   useEffect(() => {
     async function checkLic() {
       try {
+        const m = await initPlatform()
+        setMode(m)
+        if (m === 'setup') {
+          setScreen('device-setup')
+          return
+        }
         const result = await window.electronAPI.checkLicense()
         if (result.valid) {
           setLicenseInfo(result)
@@ -26,7 +54,8 @@ export default function App() {
           setScreen('license')
         }
       } catch(e) {
-        setScreen('license')
+        console.error('License check failed:', e)
+        setScreen('login')
       }
     }
     checkLic()
@@ -48,14 +77,12 @@ export default function App() {
     setScreen('login')
   }
 
-  // Show warning banner if license expires soon
-  const daysLeft = licenseInfo?.daysLeft
+  const daysLeft    = licenseInfo?.daysLeft
   const showWarning = daysLeft !== undefined && daysLeft <= 30
 
   return (
     <div style={{ height:'100vh', display:'flex', flexDirection:'column' }}>
 
-      {/* Expiry warning banner */}
       {showWarning && screen !== 'license' && (
         <div style={{
           padding:'8px 20px', textAlign:'center',
@@ -71,13 +98,29 @@ export default function App() {
         </div>
       )}
 
+      {offline && mode === 'remote' && (
+        <div style={{
+          padding:'8px 20px', display:'flex', alignItems:'center', justifyContent:'center', gap:12,
+          background:'#fef2f2', borderBottom:'1px solid #fecaca',
+          fontSize:13, fontWeight:600, color:'#ef4444'
+        }}>
+          {t.devOffline || 'No connection to the computer.'}
+          <button onClick={changeDevice} style={{
+            padding:'4px 10px', borderRadius:6, border:'1px solid #fecaca',
+            background:'#fff', color:'#ef4444', fontWeight:700, fontSize:12, cursor:'pointer'
+          }}>⚙ {t.devSettings || 'Device'}</button>
+        </div>
+      )}
+
+      {screen === 'device-setup' && <DeviceSetupScreen />}
+
       {screen === 'checking' && (
         <div style={{
           flex:1, display:'flex', alignItems:'center', justifyContent:'center',
           background:'#f8fafc', fontFamily:'Inter,system-ui,sans-serif',
           fontSize:13, color:'#94a3b8'
         }}>
-          {t('loading')}
+          Loading...
         </div>
       )}
 
@@ -87,6 +130,18 @@ export default function App() {
 
       {screen === 'login' && (
         <LoginScreen onLogin={handleLogin} />
+      )}
+
+      {(mode === 'remote' || mode === 'local') && (screen === 'login' || screen === 'license') && (
+        <button onClick={changeDevice} title={t.devSettings || 'Device'} style={{
+          position:'fixed', left:12, bottom:12, zIndex:50, padding:'8px 12px',
+          borderRadius:10, border:'1px solid #e2e8f0', background:'rgba(255,255,255,0.9)',
+          color:'#64748b', fontSize:12, fontWeight:600, cursor:'pointer'
+        }}>
+          ⚙ {mode === 'remote'
+            ? `${t.devConnectedTo || 'Connected to'} ${(getDeviceConfig()?.url || '').replace(/^https?:\/\//, '')}`
+            : (t.devStandalone || 'Standalone tablet')}
+        </button>
       )}
 
       {screen === 'waiter' && (

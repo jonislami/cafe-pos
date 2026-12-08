@@ -1,43 +1,31 @@
 module.exports = {
-  appId:   'com.yourname.cafepos',
-  productName: 'CaféPOS',
-  copyright: 'Copyright © 2026',
-  
+  appId:       'com.cafepos.app',
+  productName: process.env.PRODUCT_NAME || 'CaféPOS',
+  copyright:   'Copyright © 2026',
+
+  forceCodeSigning: false,
+
   directories: {
-    output: 'release',
-    buildResources: 'assets',
+    output:         'release',
+    buildResources: 'assets'
   },
 
   files: [
     'dist/renderer/**',
     'electron/**',
-    '!electron/database/*.sql',
-    'node_modules/better-sqlite3/**',
-    'node_modules/electron-pos-printer/**',
+    'node_modules/sql.js/**',
+    'assets/**'
   ],
 
   win: {
-    target: [{ target: 'nsis', arch: ['x64', 'ia32'] }],
-    icon: 'assets/icon.ico',   // must be .ico for Windows
+    target: [{ target:'nsis', arch:['x64'] }]
   },
 
   nsis: {
-    oneClick: false,
+    oneClick:                           false,
     allowToChangeInstallationDirectory: true,
-    installerIcon: 'assets/icon.ico',
-    uninstallerIcon: 'assets/icon.ico',
-    createDesktopShortcut: true,
-    createStartMenuShortcut: true,
-    shortcutName: 'CaféPOS',
-  },
-
-  extraResources: [
-    { from: 'assets/', to: 'assets/', filter: ['**/*'] }
-  ],
-
-  // Rebuild native modules (better-sqlite3) for Electron's Node version
-  afterPack: async (context) => {
-    const { execSync } = require('child_process')
-    execSync('npm run postinstall', { stdio: 'inherit' })
-  },
+    createDesktopShortcut:              true,
+    createStartMenuShortcut:            true,
+    shortcutName:                       process.env.PRODUCT_NAME || 'CaféPOS'
+  }
 }

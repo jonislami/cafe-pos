@@ -1,27 +1,39 @@
 {
   "name": "cafe-pos",
-  "version": "1.0.0",
+  "version": "2.7.0",
+  "description": "CaféPOS - Point of Sale System",
   "main": "electron/main.js",
   "scripts": {
     "dev": "concurrently \"vite\" \"wait-on tcp:5173 && cross-env NODE_ENV=development electron .\"",
-    "build": "vite build",
-    "dist": "npm run build && electron-builder",
-    "postinstall": "electron-rebuild -f -w better-sqlite3"
+    "dev:sq": "concurrently \"cross-env VITE_LANG=sq vite\" \"wait-on tcp:5173 && cross-env NODE_ENV=development electron .\"",
+    "build:en": "cross-env VITE_LANG=en vite build --outDir dist/en",
+    "build:sq": "cross-env VITE_LANG=sq vite build --outDir dist/sq",
+    "dist:en": "npm run build:en && electron-builder --config electron-builder.en.js",
+    "dist:sq": "npm run build:sq && electron-builder --config electron-builder.sq.js",
+    "dist:all": "npm run dist:en && npm run dist:sq",
+    "build:android": "cross-env VITE_LANG=sq vite build --outDir dist/android && cap sync android",
+    "android:open": "cap open android"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
+    "@capacitor/android": "^9.1.1",
+    "@capacitor/core": "^9.1.1",
+    "@noble/curves": "^2.5.0",
+    "@noble/hashes": "^2.5.0",
     "@tailwindcss/vite": "^4.3.0",
     "autoprefixer": "^10.5.0",
     "electron-pos-printer": "^1.4.0",
+    "node-thermal-printer": "^4.6.0",
     "react": "^19.2.6",
     "react-dom": "^19.2.6",
     "react-router-dom": "^7.16.0",
     "sql.js": "^1.14.1"
   },
   "devDependencies": {
+    "@capacitor/cli": "^9.1.1",
     "@electron/rebuild": "^4.0.4",
     "@vitejs/plugin-react": "^6.0.2",
     "concurrently": "^10.0.0",

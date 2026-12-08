@@ -1,0 +1,114 @@
+// Licenca për tabletin e pavarur — i njëjti format çelësi (Ed25519) si në PC
+// (electron/license.js). Programi ka vetëm çelësin publik.
+import { ed25519 } from '@noble/curves/ed25519.js'
+import { hmac } from '@noble/hashes/hmac.js'
+import { sha256 } from '@noble/hashes/sha2.js'
+
+// Çelësi publik nga electron/license.js (SPKI DER; 32 bajtet e fundit janë çelësi)
+const PUBLIC_KEY_SPKI = 'MCowBQYDK2VwAyEAo5Mj0pzLdypHuoE4UpgvKQQJ/lGasOIsRAAgKmvcg7g='
+const PUBLIC_KEY = Uint8Array.from(atob(PUBLIC_KEY_SPKI), c => c.charCodeAt(0)).slice(-32)
+
+const KEY_PREFIX = 'CP2|'
+const SIG_LEN    = 64
+const B32        = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'
+const LIFETIME   = '9999-12-31'
+const DATE_RE    = /^\d{4}-\d{2}-\d{2}$/
+const STORE_KEY  = 'cafepos_license'
+
+// Licencat e vjetra (HMAC) — njësoj si në electron/license.js
+const LEGACY_SECRET     = 'CAFEPOS-SECRET-2024-XK91'
+const LEGACY_MAX_EXPIRY = '2028-12-31'
+
+function base32Decode(str) {
+  let bits = 0, value = 0
+  const out = []
+  for (const ch of str) {
+    const idx = B32.indexOf(ch)
+    if (idx < 0) throw new Error('Invalid character in key')
+    value = (value << 5) | idx; bits += 5
+    if (bits >= 8) { out.push((value >>> (bits - 8)) & 255); bits -= 8 }
+  }
+  return Uint8Array.from(out)
+}
+
+function expiryResult(customerName, expiryDate) {
+  if (expiryDate === LIFETIME) {
+    return { valid: true, customer: customerName, expiry: expiryDate, lifetime: true, daysLeft: 99999 }
+  }
+  const [y, m, d] = expiryDate.split('-').map(Number)
+  const expiry = new Date(y, m - 1, d, 23, 59, 59, 999)
+  const today  = new Date()
+  if (today > expiry) {
+    return { valid: false, expired: true, reason: 'License expired on ' + expiryDate, customer: customerName, expiry: expiryDate }
+  }
+  const daysLeft = Math.ceil((expiry - today) / (1000 * 60 * 60 * 24))
+  return { valid: true, customer: customerName, expiry: expiryDate, daysLeft }
+}
+
+function validateSignedKey(clean) {
+  let bytes
+  try { bytes = base32Decode(clean) } catch(e) { return null }
+  if (bytes.length <= SIG_LEN) return null
+  const payload = bytes.subarray(0, bytes.length - SIG_LEN)
+  const sig     = bytes.subarray(bytes.length - SIG_LEN)
+  if (!ed25519.verify(sig, payload, PUBLIC_KEY)) return null
+  const data = new TextDecoder().decode(payload)
+  if (!data.startsWith(KEY_PREFIX)) return null
+  const [customerName, expiryDate] = data.slice(KEY_PREFIX.length).split('|')
+  if (!customerName || !DATE_RE.test(expiryDate || '')) return null
+  return expiryResult(customerName, expiryDate)
+}
+
+function hexToBytes(hex) {
+  const out = new Uint8Array(hex.length / 2)
+  for (let i = 0; i < out.length; i++) out[i] = parseInt(hex.substr(i * 2, 2), 16)
+  return out
+}
+const toHex = b => Array.from(b, x => x.toString(16).padStart(2, '0')).join('')
+
+function validateLegacyKey(clean) {
+  if (clean.length <= 16 || !/^[0-9A-F]+$/.test(clean)) return null
+  const body = clean.slice(0, -16)
+  if (body.length % 2) return null
+  const sig  = clean.slice(-16)
+  const raw  = hexToBytes(body)
+  const data = new TextDecoder().decode(raw)
+  const [customerName, expiryDate] = data.split('|')
+  if (!customerName || !DATE_RE.test(expiryDate || '')) return null
+  const enc = new TextEncoder()
+  const expected = toHex(hmac(sha256, enc.encode(LEGACY_SECRET), enc.encode(data))).slice(0, 16).toUpperCase()
+  if (sig !== expected) return null
+  if (expiryDate > LEGACY_MAX_EXPIRY) return null
+  return expiryResult(customerName, expiryDate)
+}
+
+export function validateKey(keyStr) {
+  try {
+    const clean = String(keyStr || '').replace(/[-\s]/g, '').toUpperCase()
+    return validateSignedKey(clean)
+        || validateLegacyKey(clean)
+        || { valid: false, reason: 'Invalid license key' }
+  } catch(e) {
+    return { valid: false, reason: 'Invalid license key' }
+  }
+}
+
+export function saveLicense(keyStr) {
+  const key = String(keyStr || '').trim()
+  const result = validateKey(key)
+  if (!result.valid && !result.expired) return result
+  localStorage.setItem(STORE_KEY, JSON.stringify({
+    key, customer: result.customer, expiry: result.expiry, activated: new Date().toISOString(),
+  }))
+  return result
+}
+
+export function getLicenseInfo() {
+  try { return JSON.parse(localStorage.getItem(STORE_KEY) || 'null') } catch(e) { return null }
+}
+
+export function checkLicense() {
+  const saved = getLicenseInfo()
+  if (!saved?.key) return { valid: false, reason: 'No license found' }
+  return validateKey(saved.key)
+}

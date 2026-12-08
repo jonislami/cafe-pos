@@ -1,0 +1,12 @@
+{
+  "appId": "com.cafepos.tablet",
+  "appName": "CaféPOS",
+  "webDir": "dist/android",
+  "server": {
+    "androidScheme": "http",
+    "cleartext": true
+  },
+  "android": {
+    "allowMixedContent": true
+  }
+}

@@ -1,4 +1,9 @@
+# Node and build folders
 node_modules/
 dist/
 build/
 .env
+
+# New: Add these to ignore the installers and build artifacts
+release/
+*.exe"release/*.exe" 
