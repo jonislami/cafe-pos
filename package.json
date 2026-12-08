@@ -1,6 +1,6 @@
 {
   "name": "cafe-pos",
-  "version": "2.7.1",
+  "version": "2.8.0",
   "description": "CaféPOS - Point of Sale System",
   "main": "electron/main.js",
   "scripts": {

@@ -4,6 +4,7 @@
 //   local    — tablet i pavarur me databazën e vet
 //   setup    — tableti ende nuk është konfiguruar
 import { createRemoteAPI, DEFAULT_PORT } from './remote'
+import { wrapPrinting } from './bluetooth'
 
 const CONFIG_KEY = 'cafepos_device'
 
@@ -32,12 +33,12 @@ export async function initPlatform() {
 
   const cfg = getDeviceConfig()
   if (cfg?.mode === 'remote' && cfg.url && cfg.code) {
-    window.electronAPI = createRemoteAPI(cfg.url, cfg.code)
+    window.electronAPI = wrapPrinting(createRemoteAPI(cfg.url, cfg.code), 'remote')
     return (mode = 'remote')
   }
   if (cfg?.mode === 'local') {
     const { createLocalAPI } = await import('./local')
-    window.electronAPI = await createLocalAPI()
+    window.electronAPI = wrapPrinting(await createLocalAPI(), 'local')
     return (mode = 'local')
   }
   return (mode = 'setup')

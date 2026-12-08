@@ -514,7 +514,7 @@ export default function WaiterScreen({ user, onLogout }) {
 
   return (
     <div style={{
-      display:'flex', height:'100vh', overflow:'hidden',
+      display:'flex', height:'var(--app-h, 100vh)', overflow:'hidden',
       fontFamily:'"Inter",system-ui,sans-serif', background:'#f1f5f9',
       position:'relative'
     }}>
@@ -831,6 +831,10 @@ export default function WaiterScreen({ user, onLogout }) {
                         <div style={{ fontSize:11, color:'#94a3b8' }}>€{Number(i.price).toFixed(2)}</div>
                         {i.note && <div style={{ fontSize:10, color:'#f97316', fontStyle:'italic', marginTop:2 }}>{i.note}</div>}
                       </div>
+                      {!dayAlreadyClosed && (
+                        // Shënimi: buton i vogël në rresht (më parë rresht i plotë, zinte shumë vend në tablet)
+                        <button className="touch" title={t.addNote||'Add Note'} onClick={() => { setShowNote(i._key); setNoteText(i.note||'') }} style={{ width:34, height:34, flexShrink:0, background: i.note ? '#fff7ed' : '#fff', border:`1px ${i.note ? 'solid #fed7aa' : 'dashed #cbd5e1'}`, borderRadius:8, cursor:'pointer', fontSize:15, color: i.note ? '#f97316' : '#94a3b8', display:'flex', alignItems:'center', justifyContent:'center' }}>✎</button>
+                      )}
                       <div style={{ display:'flex', alignItems:'center', gap:3, background:'#fff', borderRadius:10, padding:'4px 6px', border:'1px solid #e2e8f0' }}>
                         <button className="touch" onClick={() => changeQty(i._key,-1)} style={{ width:30, height:30, background:'#f1f5f9', border:'none', borderRadius:8, cursor:'pointer', fontSize:18, fontWeight:700, color:'#64748b', display:'flex', alignItems:'center', justifyContent:'center' }}>−</button>
                         <span style={{ fontSize:14, fontWeight:800, color:'#0f172a', minWidth:22, textAlign:'center' }}>{i.qty}</span>
@@ -840,11 +844,6 @@ export default function WaiterScreen({ user, onLogout }) {
                         €{(Number(i.price)*Number(i.qty)).toFixed(2)}
                       </div>
                     </div>
-                    {!dayAlreadyClosed && (
-                      <button className="touch" onClick={() => { setShowNote(i._key); setNoteText(i.note||'') }} style={{ marginTop:6, background:'none', border:'1px dashed #e2e8f0', borderRadius:6, padding:'4px 10px', fontSize:11, color:'#94a3b8', cursor:'pointer', fontFamily:'inherit', width:'100%', textAlign:'left' }}>
-                        {i.note ? i.note : (t.addNoteTip||'+ Add note')}
-                      </button>
-                    )}
                   </div>
                 ))}
               </div>

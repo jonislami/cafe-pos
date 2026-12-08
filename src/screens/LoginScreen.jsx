@@ -182,7 +182,7 @@ export default function LoginScreen({ onLogin }) {
 
   return (
     <div style={{
-      display:'flex', height:'100vh', overflow:'hidden',
+      display:'flex', height:'var(--app-h, 100vh)', overflow:'hidden',
       fontFamily:'"Inter",system-ui,sans-serif'
     }}>
       <style>{`

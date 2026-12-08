@@ -3,6 +3,9 @@ import ReactDOM from 'react-dom/client'
 import App from './App'
 import { LanguageProvider } from './lang/LangContext'
 import './index.css'
+import { fitToScreen } from './platform/fit'
+
+fitToScreen()
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <LanguageProvider>

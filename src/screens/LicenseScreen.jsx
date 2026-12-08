@@ -35,7 +35,7 @@ export default function LicenseScreen({ onActivated, expiredInfo }) {
   return (
     <div style={{
       display:'flex', flexDirection:'column', alignItems:'center',
-      justifyContent:'center', minHeight:'100vh',
+      justifyContent:'center', minHeight:'var(--app-h, 100vh)',
       background:'#f8fafc', fontFamily:'"Inter",system-ui,sans-serif', padding:24
     }}>
       <div style={{

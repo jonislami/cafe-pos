@@ -65,3 +65,29 @@ input, select {
 .card-hover:hover {
   border-color: var(--color-primary);
 }
+
+/* ── Tablet / ekrane të vogla ───────────────────────────────────────
+   Dritaret mbi ekran (modale) janë me stil inline "position: fixed; inset: 0".
+   Nëse përmbajtja nuk hyn në ekran, lëviz brenda dritares në vend që butonat
+   të dalin jashtë ekranit. */
+div[style*="position: fixed"][style*="inset: 0"] > div {
+  max-height: 100%;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Në tablet: pa "blur" pas dritareve (e ngadalëson shumë GPU-në e tabletit),
+   pa theksim blu kur prek, dhe pa zgjedhje teksti me prekje të gjatë */
+html.tablet [style*="backdrop-filter"] {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+html.tablet {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+}
+html.tablet input, html.tablet textarea {
+  -webkit-user-select: text;
+  user-select: text;
+}

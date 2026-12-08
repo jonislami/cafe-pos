@@ -81,7 +81,7 @@ export default function App() {
   const showWarning = daysLeft !== undefined && daysLeft <= 30
 
   return (
-    <div style={{ height:'100vh', display:'flex', flexDirection:'column' }}>
+    <div style={{ height:'var(--app-h, 100vh)', display:'flex', flexDirection:'column' }}>
 
       {showWarning && screen !== 'license' && (
         <div style={{

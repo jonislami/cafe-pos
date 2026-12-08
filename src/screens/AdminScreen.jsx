@@ -1,5 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useLang } from '../lang/LangContext'
+import { getMode } from '../platform'
+import { hasBluetooth, getBtConfig, saveBtConfig, listPairedPrinters, printBluetooth, TEST_RECEIPT } from '../platform/bluetooth'
 
 const api = (fn, ...args) => {
   if (!window.electronAPI) return Promise.resolve(null)
@@ -39,7 +41,7 @@ export default function AdminScreen({ user, onLogout }) {
   const initials = user.name.split(' ').map(n=>n[0]).join('').slice(0,2).toUpperCase()
 
   return (
-    <div style={{ display:'flex', flexDirection:'column', height:'100vh', overflow:'hidden', fontFamily:'"Inter",system-ui,sans-serif', background:'#f8fafc' }}>
+    <div style={{ display:'flex', flexDirection:'column', height:'var(--app-h, 100vh)', overflow:'hidden', fontFamily:'"Inter",system-ui,sans-serif', background:'#f8fafc' }}>
       <style>{`
         * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
         .touch { transition:all .12s; user-select:none; }
@@ -1361,8 +1363,12 @@ function Settings({ t }) {
             </Btn>
           </div>
         </div>
+        {hasBluetooth() && <TabletPrinterCard form={form} setForm={setForm} t={t} />}
+        {getMode() !== 'local' && (
         <div style={{ ...card, padding:26 }}>
-          <div style={{ fontSize:15, fontWeight:700, color:'#0f172a', marginBottom:22 }}>{t.printer||'Printer'}</div>
+          <div style={{ fontSize:15, fontWeight:700, color:'#0f172a', marginBottom:22 }}>
+            {getMode() === 'remote' ? 'Printeri i kompjuterit (PC)' : (t.printer||'Printer')}
+          </div>
           <div style={{ display:'flex', flexDirection:'column', gap:18 }}>
             <div>
               <span style={lbl}>{t.printer||'Printer'}</span>
@@ -1400,6 +1406,7 @@ function Settings({ t }) {
             )}
           </div>
         </div>
+        )}
         {server && (
           <div style={{ ...card, padding:26 }}>
             <div style={{ fontSize:15, fontWeight:700, color:'#0f172a', marginBottom:10 }}>📱 {t.tabletsTitle||'Tablets'}</div>
@@ -1438,6 +1445,95 @@ function Settings({ t }) {
           <span style={{ fontSize:14, color:'#94a3b8', fontWeight:600 }}>v{version}</span>
         </div>
       </div>
+    </div>
+  )
+}
+
+// ── Printeri Bluetooth i tabletit (vetëm në APK-në Android) ─────────
+function TabletPrinterCard({ form, setForm, t }) {
+  const isLocal = getMode() === 'local'
+  const [cfg, setCfg]         = useState(() => getBtConfig() || { target: isLocal ? 'bluetooth' : 'pc' })
+  const [devices, setDevices] = useState([])
+  const [msg, setMsg]         = useState(null)
+  const [busy, setBusy]       = useState(false)
+
+  async function refresh() {
+    setMsg(null)
+    try {
+      const list = await listPairedPrinters()
+      setDevices(list)
+      if (!list.length) setMsg({ ok:false, text:'Nuk ka pajisje të çiftuara. Çiftojeni printerin te Cilësimet e tabletit → Bluetooth (PIN zakonisht 0000 ose 1234).' })
+    } catch(e) { setMsg({ ok:false, text: e?.message || String(e) }) }
+  }
+  useEffect(() => { refresh() }, [])
+
+  function update(next) {
+    const merged = { ...cfg, ...next }
+    setCfg(merged); saveBtConfig(merged)
+  }
+
+  async function test() {
+    if (!cfg.address) { setMsg({ ok:false, text:'Zgjidhni fillimisht printerin.' }); return }
+    setBusy(true); setMsg({ ok:null, text:'Duke printuar...' })
+    try {
+      await api('setAllSettings', form)
+      const r = await printBluetooth(cfg.address, { ...TEST_RECEIPT, datetime: new Date().toLocaleString() }, form)
+      setMsg({ ok:true, text:`U printua në: ${r?.printer || cfg.name}` })
+    } catch(e) { setMsg({ ok:false, text: e?.message || String(e) }) }
+    finally { setBusy(false) }
+  }
+
+  const useBt = isLocal || cfg.target === 'bluetooth'
+  return (
+    <div style={{ ...card, padding:26 }}>
+      <div style={{ fontSize:15, fontWeight:700, color:'#0f172a', marginBottom:8 }}>🖨️ Printeri i tabletit (Bluetooth)</div>
+      <div style={{ fontSize:12, color:'#64748b', marginBottom:18, lineHeight:1.6 }}>
+        Ky cilësim vlen vetëm për këtë tablet. Printeri duhet të çiftohet më parë te Cilësimet e tabletit → Bluetooth.
+      </div>
+      <div style={{ display:'flex', flexDirection:'column', gap:18 }}>
+        {!isLocal && (
+          <div>
+            <span style={lbl}>Kuponët e këtij tableti printohen në</span>
+            <select style={inp} value={cfg.target || 'pc'} onChange={e => update({ target: e.target.value })}>
+              <option value="pc">Printerin e kompjuterit (PC)</option>
+              <option value="bluetooth">Printerin Bluetooth të tabletit</option>
+            </select>
+          </div>
+        )}
+        {useBt && (
+          <>
+            <div>
+              <span style={lbl}>Printeri Bluetooth</span>
+              <div style={{ display:'flex', gap:10 }}>
+                <select style={{ ...inp, flex:1 }} value={cfg.address || ''} onChange={e => {
+                  const d = devices.find(x => x.address === e.target.value)
+                  update({ address: e.target.value, name: d?.name || '' })
+                }}>
+                  <option value="">— Zgjidhni printerin —</option>
+                  {cfg.address && !devices.find(d => d.address === cfg.address) && (
+                    <option value={cfg.address}>{cfg.name || cfg.address}</option>
+                  )}
+                  {devices.map(d => <option key={d.address} value={d.address}>{d.name} ({d.address})</option>)}
+                </select>
+                <Btn variant="secondary" onClick={refresh} style={{ padding:'12px 16px' }}>↻</Btn>
+              </div>
+            </div>
+            <div>
+              <span style={lbl}>Gjerësia e letrës</span>
+              <select style={inp} value={String(form.paper_width||'58')} onChange={e=>setForm(p=>({...p,paper_width:e.target.value}))}>
+                <option value="58">58 mm</option>
+                <option value="80">80 mm</option>
+              </select>
+            </div>
+          </>
+        )}
+      </div>
+      {useBt && (
+        <div style={{ marginTop:22, paddingTop:20, borderTop:'1px solid #f1f5f9', display:'flex', alignItems:'center', gap:14, flexWrap:'wrap' }}>
+          <Btn onClick={test} style={{ padding:'14px 32px', fontSize:15, background:'#2563eb', opacity: busy ? 0.6 : 1 }}>Printo test</Btn>
+          {msg && <span style={{ fontSize:13, fontWeight:600, color: msg.ok===null ? '#64748b' : msg.ok ? '#16a34a' : '#dc2626' }}>{msg.text}</span>}
+        </div>
+      )}
     </div>
   )
 }
