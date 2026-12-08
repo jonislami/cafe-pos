@@ -68,9 +68,9 @@ export async function createLocalAPI() {
 
   try { closeStaleOrders(db) } catch(e) { console.error(e) }
 
-  // Lista e licencave të ndaluara: tani dhe çdo 3 orë (kur ka internet)
+  // Lista e licencave të ndaluara: tani dhe çdo 5 minuta (kur ka internet; skedar i vogël)
   license.refreshRevoked()
-  setInterval(() => license.refreshRevoked(), 3 * 60 * 60 * 1000)
+  setInterval(() => license.refreshRevoked(), 5 * 60 * 1000)
   // edhe kur aplikacioni rikthehet nga sfondi (Android nuk e rinis aplikacionin)
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') license.refreshRevoked()

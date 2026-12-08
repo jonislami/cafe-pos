@@ -66,7 +66,7 @@ export default function App() {
   //  - menjëherë kur vjen lista e re e licencave të ndaluara
   //  - kur aplikacioni rikthehet nga sfondi
   //  - 20 sekonda pas nisjes (PC: lista shkarkohet gjatë nisjes)
-  //  - çdo 15 minuta
+  //  - çdo minutë (kontroll lokal, pa internet)
   useEffect(() => {
     if (!['login', 'waiter', 'admin'].includes(screen)) return
     let busy = false
@@ -88,7 +88,7 @@ export default function App() {
     window.addEventListener('cafepos-license-changed', recheck)
     document.addEventListener('visibilitychange', onVisible)
     const first = setTimeout(recheck, 20 * 1000)
-    const iv = setInterval(recheck, 15 * 60 * 1000)
+    const iv = setInterval(recheck, 60 * 1000)
     return () => {
       window.removeEventListener('cafepos-license-changed', recheck)
       document.removeEventListener('visibilitychange', onVisible)
