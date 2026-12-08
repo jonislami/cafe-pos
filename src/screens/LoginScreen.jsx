@@ -177,7 +177,7 @@ export default function LoginScreen({ onLogin }) {
       } else {
         setRevokeMsg('Error: ' + (result.reason || 'Invalid key'))
       }
-    } catch(e) { setRevokeMsg('Failed.') }
+    } catch(e) { setRevokeMsg('Error: ' + (e?.message || e)) }
   }
 
   return (
@@ -380,6 +380,7 @@ export default function LoginScreen({ onLogin }) {
               onChange={e => { setRevokeKey(e.target.value.toUpperCase()); setRevokeMsg('') }}
               onKeyDown={e => e.key==='Enter' && handleRevokeSubmit()}
               placeholder={t.keyPlaceholder}
+              autoCorrect="off" autoCapitalize="characters" autoComplete="off" spellCheck={false}
               autoFocus
               style={{
                 width:'100%', padding:'12px 14px', marginBottom:12,

@@ -26,7 +26,7 @@ export default function LicenseScreen({ onActivated, expiredInfo }) {
         setError(result.reason || 'Invalid license key')
       }
     } catch(e) {
-      setError('Activation failed. Try again.')
+      setError('Aktivizimi dështoi: ' + (e?.message || e))
     } finally {
       setLoading(false)
     }
@@ -99,6 +99,7 @@ export default function LicenseScreen({ onActivated, expiredInfo }) {
             onChange={e => { setKey(e.target.value.toUpperCase()); setError('') }}
             onKeyDown={e => e.key === 'Enter' && handleActivate()}
             placeholder={t.keyPlaceholder || 'XXXXX-XXXXX-XXXXX-XXXXX'}
+            autoCorrect="off" autoCapitalize="characters" autoComplete="off" spellCheck={false}
             style={{
               width:'100%', padding:'12px 14px',
               background:'#f8fafc',

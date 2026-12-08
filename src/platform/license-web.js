@@ -47,7 +47,9 @@ function expiryResult(customerName, expiryDate) {
 
 function validateSignedKey(clean) {
   let bytes
-  try { bytes = base32Decode(clean) } catch(e) { return null }
+  // 0/1/8 nuk janë në base32: zakonisht janë O/I/B të shkruara gabim
+  const b32 = clean.replace(/0/g, 'O').replace(/1/g, 'I').replace(/8/g, 'B')
+  try { bytes = base32Decode(b32) } catch(e) { return null }
   if (bytes.length <= SIG_LEN) return null
   const payload = bytes.subarray(0, bytes.length - SIG_LEN)
   const sig     = bytes.subarray(bytes.length - SIG_LEN)
@@ -84,7 +86,9 @@ function validateLegacyKey(clean) {
 
 export function validateKey(keyStr) {
   try {
-    const clean = String(keyStr || '').replace(/[-\s]/g, '').toUpperCase()
+    // Mbaj vetëm shkronjat dhe shifrat: heq vizat (edhe ato "të veçanta" nga WhatsApp/Viber),
+    // hapësirat dhe shenjat e padukshme që fut kopjimi ose tastiera e telefonit
+    const clean = String(keyStr || '').toUpperCase().replace(/[^A-Z0-9]/g, '')
     return validateSignedKey(clean)
         || validateLegacyKey(clean)
         || { valid: false, reason: 'Invalid license key' }

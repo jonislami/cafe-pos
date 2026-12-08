@@ -10,8 +10,9 @@ const crypto = require('crypto')
 const PORT = 3939
 const CODE_KEY = 'tablet_code'
 
-// Këto nuk lejohen nga tableti
-const BLOCKED = new Set(['license:activate', 'server:info', 'server:newCode', 'db:query', 'db:run', 'db:get'])
+// Këto nuk lejohen nga tableti. Licenca mund të aktivizohet edhe nga tableti
+// (vlen për PC-në), sepse pranohet vetëm një çelës i nënshkruar saktë.
+const BLOCKED = new Set(['server:info', 'server:newCode', 'db:query', 'db:run', 'db:get'])
 
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css',
