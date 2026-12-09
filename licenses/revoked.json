@@ -1,3 +1,8 @@
 {
-  "revoked": []
+  "revoked": [],
+  "expiry": {
+    "7ca96542e686cf77023642ac972a66251844bee82d1a21cc466c933644020163": "2027-01-10",
+    "a6700261cacac503362bb0be862442420df211eb71f3ce4b1fe235bb2a76e725": "2027-01-10"
+  },
+  "sig": "tEOzBu8MwWDZRzz94oRFr5avuX3v4CviXmtP0hDQqXaZHATyVzefVCQAY/iLuBBBNTHniriyqjIu2sMIZ+QoAg=="
 }
