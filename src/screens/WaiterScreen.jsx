@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { avatarColor } from '../theme'
+import { usePhone } from '../platform/fit'
 import { useLang } from '../lang/LangContext'
 
 const CATS_KEYS = ['all','coffee','drinks','food','alcohol','desserts']
@@ -34,6 +35,9 @@ const CAT_COLOR = { coffee:'#9a5b2a', drinks:'#3f7f84', food:'#4f7d47', alcohol:
 
 export default function WaiterScreen({ user, onLogout }) {
   const t = useLang()
+  // Telefoni: menyja poshtë, porosia hapet si faqe më vete (shih showCart)
+  const phone = usePhone()
+  const [showCart, setShowCart] = useState(false)
 
   const [products,       setProducts]       = useState([])
   const [tables,         setTables]         = useState([])
@@ -43,6 +47,7 @@ export default function WaiterScreen({ user, onLogout }) {
   const [cat,            setCat]            = useState('all')
   const [isToGo,         setIsToGo]         = useState(false)
   const [screen,         setScreen]         = useState('tables')
+  useEffect(() => { if (screen !== 'order') setShowCart(false) }, [screen])
   const [happyHours,     setHappyHours]     = useState([])
 
   // Wallet / shift start
@@ -519,7 +524,8 @@ export default function WaiterScreen({ user, onLogout }) {
 
   return (
     <div style={{
-      display:'flex', height:'var(--app-h, 100vh)', overflow:'hidden',
+      display:'flex', flexDirection: phone ? 'column-reverse' : 'row',
+      height:'var(--app-h, 100vh)', overflow:'hidden',
       fontFamily:'var(--font-ui)', background:'#f5eee4',
       position:'relative'
     }}>
@@ -583,8 +589,10 @@ export default function WaiterScreen({ user, onLogout }) {
       </div>
 
       {/* ── Sidebar ── */}
-      <div style={{ width:80, background:'#2b1d14', display:'flex', flexDirection:'column', alignItems:'center', padding:'16px 0', gap:8, flexShrink:0 }}>
-        <div style={{ width:48, height:48, borderRadius:14, background:avatarColor(user.avatar_color), display:'flex', alignItems:'center', justifyContent:'center', fontSize:16, fontWeight:800, color:'#fff', marginBottom:8 }}>
+      <div style={phone
+        ? { height:66, background:'#2b1d14', display:'flex', flexDirection:'row', alignItems:'center', justifyContent:'space-around', padding:'5px 6px', gap:4, flexShrink:0 }
+        : { width:80, background:'#2b1d14', display:'flex', flexDirection:'column', alignItems:'center', padding:'16px 0', gap:8, flexShrink:0 }}>
+        <div style={{ display: phone ? 'none' : 'flex', width:48, height:48, borderRadius:14, background:avatarColor(user.avatar_color), alignItems:'center', justifyContent:'center', fontSize:16, fontWeight:800, color:'#fff', marginBottom:8 }}>
           {initials}
         </div>
 
@@ -594,7 +602,7 @@ export default function WaiterScreen({ user, onLogout }) {
         </button>
 
         {selectedTable && (
-          <button className="touch" style={{ width:56, height:56, borderRadius:14, border:'none', cursor:'pointer', background:screen==='order'?'#9a5b2a':'rgba(255,255,255,0.08)', color:'#fff', fontSize:10, fontWeight:700, fontFamily:'inherit', display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center', gap:3 }}>
+          <button className="touch" onClick={() => { if (phone) { setScreen('order'); setShowCart(true) } }} style={{ width:56, height:56, borderRadius:14, border:'none', cursor:'pointer', background:screen==='order'?'#9a5b2a':'rgba(255,255,255,0.08)', color:'#fff', fontSize:10, fontWeight:700, fontFamily:'inherit', display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center', gap:3 }}>
             <div style={{ fontSize:18, lineHeight:1 }}>≡</div>
             <div style={{ fontSize:8, textTransform:'uppercase' }}>{t.order||'Order'}</div>
           </button>
@@ -607,14 +615,14 @@ export default function WaiterScreen({ user, onLogout }) {
           </div>
         )}
 
-        <div style={{ flex:1 }}/>
+        <div style={{ flex:1, display: phone ? 'none' : 'block' }}/>
 
         <div style={{ width:60, padding:'8px 4px', background:'rgba(34,197,94,0.12)', borderRadius:10, textAlign:'center' }}>
           <div style={{ fontSize:8, color:'#68995d', fontWeight:800, textTransform:'uppercase', letterSpacing:'0.04em', marginBottom:2 }}>Kuleta</div>
           <div style={{ fontSize:13, color:'#68995d', fontWeight:900 }}>€{wallet.current_wallet.toFixed(0)}</div>
         </div>
 
-        <div style={{ fontSize:9, color:'#5c4a3c', fontWeight:600, textTransform:'uppercase', textAlign:'center', padding:'0 4px', marginTop:4, marginBottom:4 }}>
+        <div style={{ display: phone ? 'none' : 'block', fontSize:9, color:'#5c4a3c', fontWeight:600, textTransform:'uppercase', textAlign:'center', padding:'0 4px', marginTop:4, marginBottom:4 }}>
           {user.name.split(' ')[0]}
         </div>
 
@@ -635,14 +643,14 @@ export default function WaiterScreen({ user, onLogout }) {
       <div style={{ flex:1, display:'flex', flexDirection:'column', overflow:'hidden', position:'relative' }}>
 
         {/* Top bar */}
-        <div style={{ height:56, background:'#fff', borderBottom:'1px solid #ece1d1', display:'flex', alignItems:'center', padding:'0 20px', justifyContent:'space-between', flexShrink:0 }}>
-          <div style={{ display:'flex', alignItems:'center', gap:12 }}>
+        <div style={{ height:56, background:'#fff', borderBottom:'1px solid #ece1d1', display:'flex', alignItems:'center', padding: phone ? '0 10px' : '0 20px', justifyContent:'space-between', flexShrink:0, gap:8 }}>
+          <div style={{ display:'flex', alignItems:'center', gap: phone ? 8 : 12, minWidth:0 }}>
             {screen==='order' && (
-              <button className="touch" onClick={backToTables} style={{ background:'#f5eee4', border:'1px solid #ece1d1', borderRadius:10, color:'#7a6553', cursor:'pointer', padding:'8px 16px', fontSize:13, fontWeight:700, fontFamily:'inherit' }}>
-                {t.backToTables||'Back'}
+              <button className="touch" onClick={backToTables} style={{ background:'#f5eee4', border:'1px solid #ece1d1', borderRadius:10, color:'#7a6553', cursor:'pointer', padding: phone ? '8px 12px' : '8px 16px', fontSize:13, fontWeight:700, fontFamily:'inherit', flexShrink:0 }}>
+                {phone ? '←' : (t.backToTables||'Back')}
               </button>
             )}
-            <div className="display" style={{ fontSize:19, fontWeight:600, color:'#2b1d14' }}>
+            <div className="display" style={{ fontSize: phone ? 17 : 19, fontWeight:600, color:'#2b1d14', whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis' }}>
               {screen==='tables' ? `${t.staffAccess?.split(' ')[0]||'Hello'}, ${user.name.split(' ')[0]}` : selectedTable?.name}
             </div>
             {isToGo && screen==='order' && (
@@ -670,7 +678,7 @@ export default function WaiterScreen({ user, onLogout }) {
                 </button>
               </>
             )}
-            <div style={{ fontSize:14, fontWeight:600, color:'#7a6553' }}>
+            <div style={{ display: phone ? 'none' : 'block', fontSize:14, fontWeight:600, color:'#7a6553' }}>
               {new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}
             </div>
           </div>
@@ -678,29 +686,29 @@ export default function WaiterScreen({ user, onLogout }) {
 
         {/* ── TABLES SCREEN ── */}
         {screen==='tables' && (
-          <div style={{ flex:1, overflowY:'auto', padding:16 }}>
+          <div style={{ flex:1, overflowY:'auto', padding: phone ? 10 : 16 }}>
             {/* Përmbledhja: një shirit i qetë në vend të katër kutive me ngjyra */}
-            <div style={{ display:'flex', alignItems:'stretch', background:'#fff', border:'1px solid #ece1d1', borderRadius:16, marginBottom:18, overflow:'hidden', boxShadow:'0 1px 2px rgba(43,29,20,0.04)' }}>
+            <div style={{ display:'flex', flexWrap: phone ? 'wrap' : 'nowrap', alignItems:'stretch', background:'#fff', border:'1px solid #ece1d1', borderRadius:16, marginBottom: phone ? 12 : 18, overflow:'hidden', boxShadow:'0 1px 2px rgba(43,29,20,0.04)' }}>
               {[
                 { label:t.occupied||'Occupied', value:Object.keys(tableInfo).length,                                   dot:'#2b1d14' },
                 { label:t.free    ||'Free',     value:tables.length-Object.keys(tableInfo).length,                     dot:'#68995d' },
                 { label:t.mine    ||'Mine',     value:Object.values(tableInfo).filter(v=>v.waiter===user.name).length, dot:'#c98f24' },
               ].map((s, i) => (
-                <div key={s.label} style={{ padding:'12px 22px', borderRight:'1px solid #f5eee4', minWidth:120 }}>
+                <div key={s.label} style={{ padding: phone ? '10px 12px' : '12px 22px', borderRight:'1px solid #f5eee4', minWidth: phone ? 0 : 120, flex: phone ? 1 : 'none' }}>
                   <div style={{ display:'flex', alignItems:'center', gap:7, fontSize:11, color:'#7a6553', fontWeight:600, textTransform:'uppercase', letterSpacing:'0.08em' }}>
                     <span style={{ width:7, height:7, borderRadius:'50%', background:s.dot }}/>{s.label}
                   </div>
                   <div className="display" style={{ fontSize:26, fontWeight:600, color:'#2b1d14', lineHeight:1.2, marginTop:2 }}>{s.value}</div>
                 </div>
               ))}
-              <div style={{ flex:1 }}/>
-              <div style={{ padding:'12px 24px', background:'#fbf7f1', borderLeft:'1px solid #f5eee4', textAlign:'right' }}>
+              {!phone && <div style={{ flex:1 }}/>}
+              <div style={{ padding: phone ? '10px 14px' : '12px 24px', background:'#fbf7f1', borderLeft: phone ? 'none' : '1px solid #f5eee4', borderTop: phone ? '1px solid #f5eee4' : 'none', textAlign: phone ? 'left' : 'right', flexBasis: phone ? '100%' : 'auto', display: phone ? 'flex' : 'block', justifyContent:'space-between', alignItems:'center' }}>
                 <div style={{ fontSize:11, color:'#7a6553', fontWeight:600, textTransform:'uppercase', letterSpacing:'0.08em' }}>Kuleta aktuale</div>
                 <div className="display" style={{ fontSize:26, fontWeight:600, color:'#4f7d47', lineHeight:1.2, marginTop:2, fontVariantNumeric:'tabular-nums' }}>€{wallet.current_wallet.toFixed(2)}</div>
               </div>
             </div>
 
-            <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fill, minmax(168px,1fr))', gap:14 }}>
+            <div style={{ display:'grid', gridTemplateColumns: phone ? 'repeat(2, minmax(0,1fr))' : 'repeat(auto-fill, minmax(168px,1fr))', gap: phone ? 10 : 14 }}>
               {tables.map(tbl => {
                 const info     = tableInfo[String(tbl.id)]
                 const occupied = !!info
@@ -788,12 +796,14 @@ export default function WaiterScreen({ user, onLogout }) {
 
         {/* ── ORDER SCREEN ── */}
         {screen==='order' && (
-          <div style={{ flex:1, display:'flex', overflow:'hidden' }}>
-            <div style={{ width:116, background:'#f5eee4', borderRight:'1px solid #ece1d1', display:'flex', flexDirection:'column', padding:10, gap:6, overflowY:'auto', flexShrink:0 }}>
+          <div style={{ flex:1, display:'flex', flexDirection: phone ? 'column' : 'row', overflow:'hidden' }}>
+            <div style={phone
+              ? { background:'#f5eee4', borderBottom:'1px solid #ece1d1', display:'flex', flexDirection:'row', padding:'8px 10px', gap:6, overflowX:'auto', flexShrink:0, scrollbarWidth:'none' }
+              : { width:116, background:'#f5eee4', borderRight:'1px solid #ece1d1', display:'flex', flexDirection:'column', padding:10, gap:6, overflowY:'auto', flexShrink:0 }}>
               {CATS.map(c => {
                 const on = cat === c.key
                 return (
-                  <button key={c.key} className="touch" onClick={() => setCat(c.key)} style={{ padding:'14px 8px', borderRadius:12, border: on ? 'none' : '1px solid transparent', cursor:'pointer', background:on?'#2b1d14':'transparent', color:on?'#fbf7f1':'#7a6553', fontSize:12, fontWeight:700, letterSpacing:'0.02em', fontFamily:'inherit', textAlign:'center', display:'flex', flexDirection:'column', alignItems:'center', gap:6 }}>
+                  <button key={c.key} className="touch" onClick={() => setCat(c.key)} style={{ padding: phone ? '9px 14px' : '14px 8px', borderRadius:12, border: on ? '1px solid #2b1d14' : (phone ? '1px solid #ece1d1' : '1px solid transparent'), cursor:'pointer', background:on?'#2b1d14':(phone ? '#fff' : 'transparent'), color:on?'#fbf7f1':'#7a6553', fontSize:12, fontWeight:700, letterSpacing:'0.02em', fontFamily:'inherit', textAlign:'center', display:'flex', flexDirection: phone ? 'row' : 'column', alignItems:'center', gap:6, flexShrink:0, whiteSpace:'nowrap' }}>
                     <span style={{ width:8, height:8, borderRadius:'50%', background: CAT_COLOR[c.key] || '#a8957f', opacity: on ? 1 : 0.8 }}/>
                     {c.label}
                   </button>
@@ -801,7 +811,7 @@ export default function WaiterScreen({ user, onLogout }) {
               })}
             </div>
 
-            <div style={{ flex:1, overflowY:'auto', padding:14, display:'grid', gridTemplateColumns:'repeat(auto-fill, minmax(140px,1fr))', gap:10, alignContent:'start', background:'#fbf7f1' }}>
+            <div style={{ flex:1, overflowY:'auto', padding: phone ? 10 : 14, display:'grid', gridTemplateColumns: phone ? 'repeat(auto-fill, minmax(104px,1fr))' : 'repeat(auto-fill, minmax(140px,1fr))', gap: phone ? 8 : 10, alignContent:'start', background:'#fbf7f1' }}>
               {filtered.map(p => {
                 const hhPrice = happyDiscount > 0 ? Number(p.price)*(1-happyDiscount/100) : null
                 const accent = CAT_COLOR[p.category] || '#a8957f'
@@ -817,9 +827,22 @@ export default function WaiterScreen({ user, onLogout }) {
               })}
             </div>
 
-            <div style={{ width:300, background:'#fff', borderLeft:'1px solid #ece1d1', display:'flex', flexDirection:'column', flexShrink:0 }}>
-              <div style={{ padding:'12px 14px', borderBottom:'1px solid #f5eee4', display:'flex', justifyContent:'space-between', alignItems:'center', background:'#fbf7f1' }}>
-                <div>
+            {/* Telefoni: shiriti i porosisë poshtë; prekja hap porosinë */}
+            {phone && (
+              <button className="touch" onClick={() => setShowCart(true)} style={{ margin:'0 10px 10px', padding:'14px 18px', borderRadius:16, border:'none', background: currentOrder.length ? '#2b1d14' : '#ece1d1', color: currentOrder.length ? '#fbf7f1' : '#7a6553', display:'flex', alignItems:'center', justifyContent:'space-between', fontFamily:'inherit', cursor:'pointer', flexShrink:0, boxShadow: currentOrder.length ? '0 8px 20px rgba(43,29,20,0.25)' : 'none' }}>
+                <span style={{ fontSize:14, fontWeight:700 }}>{t.order||'Porosia'} · {itemCount} {itemCount!==1?(t.items||'items'):(t.item||'item')}</span>
+                <span className="display" style={{ fontSize:20, fontWeight:600 }}>€{total.toFixed(2)} →</span>
+              </button>
+            )}
+
+            <div style={phone
+              ? (showCart ? { position:'fixed', inset:0, zIndex:150, background:'#fff', display:'flex', flexDirection:'column' } : { display:'none' })
+              : { width:300, background:'#fff', borderLeft:'1px solid #ece1d1', display:'flex', flexDirection:'column', flexShrink:0 }}>
+              <div style={{ padding:'12px 14px', borderBottom:'1px solid #f5eee4', display:'flex', justifyContent:'space-between', alignItems:'center', background:'#fbf7f1', gap:10 }}>
+                {phone && (
+                  <button className="touch" onClick={() => setShowCart(false)} style={{ width:40, height:40, flexShrink:0, borderRadius:12, border:'1px solid #ece1d1', background:'#fff', color:'#7a6553', fontSize:18, cursor:'pointer' }}>←</button>
+                )}
+                <div style={{ flex:1, minWidth:0 }}>
                   <div style={{ fontSize:15, fontWeight:800, color:'#2b1d14' }}>{selectedTable?.name}</div>
                   <div style={{ fontSize:11, color:'#a8957f', marginTop:1 }}>
                     {user.name.split(' ')[0]} · {itemCount} {itemCount!==1?(t.items||'items'):(t.item||'item')}

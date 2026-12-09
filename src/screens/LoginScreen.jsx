@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { useLang } from '../lang/LangContext'
+import { usePhone } from '../platform/fit'
 
 const DEMO_STAFF = [
   { id:1, name:'Marco Romano', role:'admin',  pin:'1234', avatar_color:'#b06d36' },
@@ -9,6 +10,7 @@ const DEMO_STAFF = [
 
 export default function LoginScreen({ onLogin }) {
   const t = useLang()
+  const phone = usePhone()
 
   const [pin,        setPin]        = useState('')
   const [error,      setError]      = useState(false)
@@ -202,7 +204,8 @@ export default function LoginScreen({ onLogin }) {
         width:'42%',
         background:'radial-gradient(120% 90% at 20% 0%, #4a3324 0%, #2b1d14 55%, #1f140d 100%)',
         display:'flex', flexDirection:'column', alignItems:'center',
-        justifyContent:'center', padding:48, position:'relative', overflow:'hidden'
+        justifyContent:'center', padding:48, position:'relative', overflow:'hidden',
+        ...(phone ? { display:'none' } : {})
       }}>
         <div style={{ position:'absolute', top:-100, right:-100, width:400, height:400, borderRadius:'50%', background:'rgba(201,143,36,0.07)', pointerEvents:'none' }}/>
         <div style={{ position:'absolute', bottom:-80, left:-80, width:300, height:300, borderRadius:'50%', background:'rgba(79,125,71,0.04)', pointerEvents:'none' }}/>
@@ -250,10 +253,19 @@ export default function LoginScreen({ onLogin }) {
       <div style={{
         flex:1, background:'#fbf7f1',
         display:'flex', flexDirection:'column',
-        alignItems:'center', justifyContent:'center', padding:40
+        alignItems:'center', justifyContent:'center', padding: phone ? '24px 20px' : 40
       }}>
         <div style={{ width:'100%', maxWidth:320 }}>
-          <div style={{ textAlign:'center', marginBottom:40 }}>
+          {phone && (
+            <div onClick={handleLogoClick} style={{ display:'flex', alignItems:'center', justifyContent:'center', gap:12, marginBottom:28 }}>
+              <div style={{ width:44, height:44, borderRadius:13, background:'linear-gradient(135deg,#9a5b2a,#7c4720)', display:'flex', alignItems:'center', justifyContent:'center', fontSize:22, fontWeight:600, color:'#fbf7f1', fontFamily:'var(--font-display)' }}>C</div>
+              <div>
+                <div className="display" style={{ fontSize:22, fontWeight:600, color:'#2b1d14', lineHeight:1.1 }}>{cafeName}</div>
+                <div style={{ fontSize:12, color:'#a8957f' }}>{time.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}</div>
+              </div>
+            </div>
+          )}
+          <div style={{ textAlign:'center', marginBottom: phone ? 24 : 40 }}>
             <div className="display" style={{ fontSize:28, fontWeight:600, color:'#2b1d14', marginBottom:6 }}>
               {t.staffAccess}
             </div>
@@ -264,7 +276,7 @@ export default function LoginScreen({ onLogin }) {
 
           {/* PIN dots */}
           <div style={{
-            display:'flex', justifyContent:'center', gap:16, marginBottom:40,
+            display:'flex', justifyContent:'center', gap:16, marginBottom: phone ? 28 : 40,
             animation: shake ? 'shake 0.4s ease' : 'none'
           }}>
             {[0,1,2,3].map(i => (
@@ -288,7 +300,7 @@ export default function LoginScreen({ onLogin }) {
                   height:72, borderRadius:16,
                   background:'#fff', border:'1px solid #ece1d1',
                   color:'#2b1d14', fontSize:26, fontWeight:500, fontFamily:'var(--font-display)',
-                  cursor:'pointer', fontFamily:'inherit',
+                  cursor:'pointer',
                   boxShadow:'0 1px 2px rgba(43,29,20,0.06)'
                 }}>{n}</button>
             ))}

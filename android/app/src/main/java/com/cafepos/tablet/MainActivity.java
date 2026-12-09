@@ -1,5 +1,6 @@
 package com.cafepos.tablet;
 
+import android.content.pm.ActivityInfo;
 import android.os.Bundle;
 import android.view.WindowManager;
 import android.webkit.WebView;
@@ -15,6 +16,11 @@ public class MainActivity extends BridgeActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         registerPlugin(BluetoothPrinterPlugin.class);
+        // Telefoni: drejt (portret). Tableti: horizontal (si më parë).
+        boolean phone = getResources().getConfiguration().smallestScreenWidthDp < 600;
+        setRequestedOrientation(phone
+            ? ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
+            : ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
         super.onCreate(savedInstanceState);
 
         // POS: ekrani nuk fiket gjatë punës
