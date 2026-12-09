@@ -817,8 +817,8 @@ export default function WaiterScreen({ user, onLogout }) {
             <div style={{ display:'grid', gridTemplateColumns: phone ? 'repeat(2, minmax(0,1fr))' : 'repeat(auto-fill, minmax(170px,1fr))', gap: phone ? 10 : 14 }}>
               {!dayAlreadyClosed && (
                 <button className="touch" onClick={() => { setIsToGo(true); setSelectedTable({ id:'togo', name:t.toGo || 'Me vete' }); setScreen('order'); setCat('all') }} style={{
-                  background:C.warnSoft, border:`1px solid ${C.warn}`, borderRadius:14, padding:'14px 16px', minHeight:104, cursor:'pointer',
-                  display:'flex', flexDirection:'column', justifyContent:'space-between', alignItems:'flex-start', textAlign:'left', fontFamily:'inherit', color:C.warn
+                  background:C.surface, border:`1.5px dashed ${C.primary}`, borderRadius:14, padding:'14px 16px', minHeight:104, cursor:'pointer',
+                  display:'flex', flexDirection:'column', justifyContent:'space-between', alignItems:'flex-start', textAlign:'left', fontFamily:'inherit', color:C.primary
                 }}>
                   <Icon name="bag" size={22}/>
                   <div>
@@ -833,19 +833,23 @@ export default function WaiterScreen({ user, onLogout }) {
                 const isMine   = info?.waiter === user.name
                 const disabled = dayAlreadyClosed && !occupied
                 const status   = !occupied ? { dot:C.success, text:t.free1 || 'E lirë' }
-                               : isMine   ? { dot:C.primary, text:t.mine1 || 'Imja' }
-                               :            { dot:C.warn,    text:info.waiter?.split(' ')[0] || (t.occupied1 || 'E zënë') }
+                               : isMine   ? { dot:'#FFFFFF', text:t.mine1 || 'Imja' }
+                               :            { dot:'#FFFFFF', text:info.waiter?.split(' ')[0] || (t.occupied1 || 'E zënë') }
+                // E zënë: e gjithë karta ngjyroset (imja = blu në të gjelbër, e tjetrit = portokalli)
+                const fill     = !occupied ? null : isMine ? C.primary : C.warn
+                const fg       = fill ? '#FFFFFF' : C.text
+                const fg2      = fill ? 'rgba(255,255,255,0.88)' : C.text2
                 return (
                   <button key={tbl.id} className="touch" onClick={() => selectTable(tbl)} disabled={disabled} style={{
-                    background:C.surface, border: isMine ? `2px solid ${C.primary}` : `1px solid ${C.line}`,
-                    borderRadius:14, padding: isMine ? '13px 15px' : '14px 16px', minHeight:104, cursor: disabled ? 'default' : 'pointer',
+                    background: fill || C.surface, border: `1px solid ${fill || C.line}`,
+                    borderRadius:14, padding:'14px 16px', minHeight:104, cursor: disabled ? 'default' : 'pointer',
                     display:'flex', flexDirection:'column', justifyContent:'space-between', textAlign:'left', fontFamily:'inherit',
                     opacity: disabled ? 0.45 : 1, gap:8
                   }}>
-                    <div style={{ fontSize:17, fontWeight:700, color:C.text, lineHeight:1.25, overflowWrap:'anywhere' }}>{tbl.name}</div>
+                    <div style={{ fontSize:17, fontWeight:700, color:fg, lineHeight:1.25, overflowWrap:'anywhere' }}>{tbl.name}</div>
                     <div style={{ width:'100%' }}>
-                      {occupied && <div className="num" style={{ fontSize:20, fontWeight:700, color:C.text, marginBottom:2 }}>{eur(info.total)}</div>}
-                      <div style={{ display:'flex', alignItems:'center', gap:7, fontSize:13, color:C.text2, fontWeight:500 }}>
+                      {occupied && <div className="num" style={{ fontSize:20, fontWeight:700, color:fg, marginBottom:2 }}>{eur(info.total)}</div>}
+                      <div style={{ display:'flex', alignItems:'center', gap:7, fontSize:13, color:fg2, fontWeight:500 }}>
                         <span style={{ width:8, height:8, borderRadius:'50%', background:status.dot, flexShrink:0 }}/>
                         <span style={{ overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{status.text}</span>
                       </div>
