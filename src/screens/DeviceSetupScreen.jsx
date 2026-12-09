@@ -5,32 +5,31 @@ import { normalizeAddress, pingServer, testConnection } from '../platform/remote
 
 const card = {
   width:'100%', maxWidth:560, background:'#fff', borderRadius:20,
-  border:'1px solid #ece1d1', padding:'36px 32px', boxShadow:'0 4px 24px rgba(0,0,0,0.06)',
+  border:'1px solid #DCE2E4', padding:'36px 32px', boxShadow:'0 4px 24px rgba(0,0,0,0.06)',
 }
 const label = {
-  fontSize:10, fontWeight:700, color:'#a8957f', textTransform:'uppercase',
+  fontSize:10, fontWeight:700, color:'#6B7A82', textTransform:'uppercase',
   letterSpacing:'0.12em', marginBottom:8,
 }
 const input = {
-  width:'100%', padding:'14px 16px', background:'#fbf7f1', border:'1px solid #ece1d1',
-  borderRadius:10, color:'#2b1d14', fontSize:18, outline:'none', boxSizing:'border-box',
+  width:'100%', padding:'14px 16px', background:'#FFFFFF', border:'1px solid #DCE2E4', minHeight:44,
+  borderRadius:10, color:'#202A30', fontSize:18, outline:'none', boxSizing:'border-box',
 }
 const primaryBtn = {
-  width:'100%', padding:'16px', border:'none', borderRadius:12, background:'#2b1d14',
+  width:'100%', padding:'16px', border:'none', borderRadius:12, background:'#216568',
   color:'#fff', fontSize:15, fontWeight:700, cursor:'pointer',
 }
 
-function Option({ title, desc, icon, onClick }) {
+function Option({ title, desc, onClick }) {
   return (
     <button onClick={onClick} style={{
       display:'flex', gap:16, alignItems:'flex-start', textAlign:'left', width:'100%',
-      padding:'20px', marginBottom:12, background:'#fbf7f1', border:'1px solid #ece1d1',
+      padding:'20px', marginBottom:12, background:'#FFFFFF', border:'1px solid #DCE2E4', minHeight:44,
       borderRadius:14, cursor:'pointer',
     }}>
-      <div style={{ fontSize:28, lineHeight:1 }}>{icon}</div>
       <div>
-        <div style={{ fontSize:16, fontWeight:800, color:'#2b1d14', marginBottom:4 }}>{title}</div>
-        <div style={{ fontSize:13, color:'#7a6553', lineHeight:1.5 }}>{desc}</div>
+        <div style={{ fontSize:16, fontWeight:800, color:'#202A30', marginBottom:4 }}>{title}</div>
+        <div style={{ fontSize:13, color:'#52616A', lineHeight:1.5 }}>{desc}</div>
       </div>
     </button>
   )
@@ -67,27 +66,27 @@ export default function DeviceSetupScreen() {
   return (
     <div style={{
       flex:1, display:'flex', alignItems:'center', justifyContent:'center',
-      background:'#fbf7f1', fontFamily:'var(--font-ui)', padding:24, overflow:'auto',
+      background:'#F5F6F7', fontFamily:'var(--font-ui)', padding:24, overflow:'auto',
     }}>
       <div style={card}>
         <div style={{ textAlign:'center', marginBottom:28 }}>
           <div style={{
-            width:44, height:44, background:'#2b1d14', borderRadius:12, display:'flex',
+            width:44, height:44, background:'#216568', borderRadius:12, display:'flex',
             alignItems:'center', justifyContent:'center', margin:'0 auto 14px',
             fontSize:20, fontWeight:900, color:'#fff',
           }}>C</div>
-          <div style={{ fontSize:20, fontWeight:800, color:'#2b1d14' }}>{t.devTitle || 'Tablet setup'}</div>
+          <div style={{ fontSize:20, fontWeight:800, color:'#202A30' }}>{t.devTitle || 'Tablet setup'}</div>
         </div>
 
         {step === 'choose' && (
           <>
-            <div style={{ fontSize:14, color:'#5c4a3c', marginBottom:16, fontWeight:600 }}>
+            <div style={{ fontSize:14, color:'#3A474F', marginBottom:16, fontWeight:600 }}>
               {t.devChoose || 'How will this tablet work?'}
             </div>
-            <Option icon="🖥️" title={t.devRemote || 'Connect to the computer'}
+            <Option title={t.devRemote || 'Connect to the computer'}
               desc={t.devRemoteDesc || 'Uses the PC database and printer over WiFi.'}
               onClick={() => setStep('remote')} />
-            <Option icon="📱" title={t.devLocal || 'Standalone tablet'}
+            <Option title={t.devLocal || 'Standalone tablet'}
               desc={t.devLocalDesc || 'Works without a computer, with its own data.'}
               onClick={() => setStep('local')} />
           </>
@@ -107,10 +106,10 @@ export default function DeviceSetupScreen() {
                 onChange={e => { setCode(e.target.value.replace(/\D/g, '').slice(0, 6)); setError('') }}
                 onKeyDown={e => e.key === 'Enter' && connect()} />
             </div>
-            <div style={{ fontSize:12, color:'#7a6553', marginBottom:16, lineHeight:1.5 }}>
+            <div style={{ fontSize:12, color:'#52616A', marginBottom:16, lineHeight:1.5 }}>
               {t.devHelp || 'Find the address and code on the PC: Admin → Settings → Tablets.'}
             </div>
-            {error && <div style={{ fontSize:13, color:'#c2532f', marginBottom:14, fontWeight:500 }}>{error}</div>}
+            {error && <div style={{ fontSize:13, color:'#B3402A', marginBottom:14, fontWeight:500 }}>{error}</div>}
             <button style={{ ...primaryBtn, opacity: busy || !address || code.length !== 6 ? 0.5 : 1 }}
               disabled={busy || !address || code.length !== 6} onClick={connect}>
               {busy ? (t.devConnecting || 'Connecting...') : (t.devConnect || 'Connect')}
@@ -121,8 +120,8 @@ export default function DeviceSetupScreen() {
         {step === 'local' && (
           <>
             <div style={{
-              background:'#fdf8ec', border:'1px solid #f0dca8', borderRadius:10,
-              padding:'14px 16px', fontSize:13, color:'#7a4f12', marginBottom:20, lineHeight:1.6,
+              background:'#FBF3E3', border:'1px solid #EBD3A5', borderRadius:10,
+              padding:'14px 16px', fontSize:13, color:'#6B4A0E', marginBottom:20, lineHeight:1.6,
             }}>
               {t.devLocalDesc || 'Works without a computer, with its own data.'}
             </div>
@@ -133,7 +132,7 @@ export default function DeviceSetupScreen() {
         {step !== 'choose' && (
           <button onClick={() => { setStep('choose'); setError('') }} style={{
             width:'100%', marginTop:12, padding:12, background:'none', border:'none',
-            color:'#7a6553', fontSize:13, fontWeight:600, cursor:'pointer',
+            color:'#52616A', fontSize:13, fontWeight:600, cursor:'pointer',
           }}>← {t.devBack || 'Back'}</button>
         )}
       </div>

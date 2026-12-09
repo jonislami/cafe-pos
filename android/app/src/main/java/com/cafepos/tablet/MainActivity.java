@@ -16,11 +16,10 @@ public class MainActivity extends BridgeActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         registerPlugin(BluetoothPrinterPlugin.class);
-        // Telefoni: drejt (portret). Tableti: horizontal (si më parë).
-        boolean phone = getResources().getConfiguration().smallestScreenWidthDp < 600;
-        setRequestedOrientation(phone
-            ? ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
-            : ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
+        // Telefoni dhe tableti rrotullohen lirisht (respektohet bllokimi i rrotullimit
+        // nga përdoruesi). Pamja përshtatet me gjerësinë; porosia nuk humbet sepse
+        // aktiviteti nuk rikrijohet (configChanges në AndroidManifest).
+        setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_FULL_USER);
         super.onCreate(savedInstanceState);
 
         // POS: ekrani nuk fiket gjatë punës

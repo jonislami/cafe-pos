@@ -1,14 +1,8 @@
-// Programi është ndërtuar për ekran të paktën 1024×680. Në tablet (p.sh. ~1000×570)
-// e zvogëlojmë të gjithë pamjen në mënyrë proporcionale, që gjithçka të hyjë
-// në ekran dhe butonat të mos dalin jashtë.
-// Në telefon (ekran i ngushtë) NUK zvogëlojmë: ekranet kanë pamje të veçantë për
-// telefon (shih usePhone), me butona me madhësi normale për gishtin.
-// Lartësitë e plota përdorin var(--app-h) në vend të 100vh, sepse 100vh nuk
-// përshtatet me zoom-in.
+// Ekranet përshtaten me gjerësinë reale (useWidth / usePhone), pa zmadhim.
+// Lartësitë e plota përdorin var(--app-h): ndryshon kur hapet tastiera në
+// telefon ose kur kthehet pajisja.
 import { useEffect, useState } from 'react'
 
-const MIN_W = 1024
-const MIN_H = 680
 const PHONE_MAX_W = 700
 
 export function isPhoneSize() {
@@ -19,9 +13,9 @@ function apply() {
   const root = document.documentElement
   const phone = isPhoneSize()
   root.classList.toggle('phone', phone)
-  const z = phone ? 1 : Math.min(1, window.innerWidth / MIN_W, window.innerHeight / MIN_H)
-  root.style.zoom = z < 0.999 ? String(z) : ''
-  root.style.setProperty('--app-h', (window.innerHeight / (z < 0.999 ? z : 1)) + 'px')
+  // Pa zmadhim/zvogëlim: çdo ekran përshtatet me gjerësinë e vërtetë
+  root.style.zoom = ''
+  root.style.setProperty('--app-h', window.innerHeight + 'px')
 }
 
 export function fitToScreen() {
@@ -44,4 +38,16 @@ export function usePhone() {
     return () => { window.removeEventListener('resize', on); window.removeEventListener('orientationchange', on) }
   }, [])
   return phone
+}
+
+// Gjerësia aktuale e dritares; ndryshon kur kthehet pajisja
+export function useWidth() {
+  const [w, setW] = useState(() => window.innerWidth)
+  useEffect(() => {
+    const on = () => setW(window.innerWidth)
+    window.addEventListener('resize', on)
+    window.addEventListener('orientationchange', on)
+    return () => { window.removeEventListener('resize', on); window.removeEventListener('orientationchange', on) }
+  }, [])
+  return w
 }

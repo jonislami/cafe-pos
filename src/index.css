@@ -1,23 +1,22 @@
 @import "tailwindcss";
 
 @theme {
-  --color-primary: #9a5b2a;      /* karamel */
-  --color-primary-dark: #7c4720;
-  --color-bg-main: #fbf7f1;      /* krem */
+  --color-primary: #216568;
+  --color-primary-dark: #174B4D;
+  --color-bg-main: #F5F6F7;
   --color-bg-card: #ffffff;
-  --color-border-main: #ece1d1;
+  --color-border-main: #DCE2E4;
 }
 
-/* ── Dizajni "kafene" ─────────────────────────────────────────────
-   Fontet janë brenda programit (punojnë pa internet):
-   Inter për tekstin, Fraunces (serif i ngrohtë) për titujt dhe shumat. */
+/* Pamja: e çelët dhe e qetë për turne të gjata. Inter është brenda programit. */
 :root {
-  --font-ui: 'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-display: 'Fraunces Variable', Georgia, 'Times New Roman', serif;
-  --espresso: #2b1d14;
-  --cream: #fbf7f1;
-  --caramel: #9a5b2a;
-  --line: #ece1d1;
+  --font-ui: 'Inter Variable', 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-ui);
+  --bg: #F5F6F7;
+  --text: #202A30;
+  --text2: #52616A;
+  --line: #DCE2E4;
+  --primary: #216568;
 }
 
 * {
@@ -27,15 +26,24 @@
 }
 
 body {
-  background: var(--cream);
-  color: var(--espresso);
+  background: var(--bg);
+  color: var(--text);
   font-family: var(--font-ui);
   font-feature-settings: 'cv11', 'ss01';
   overflow: hidden;
   -webkit-font-smoothing: antialiased;
 }
 
-.display { font-family: var(--font-display); font-optical-sizing: auto; letter-spacing: -0.01em; }
+.display { font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+.num { font-variant-numeric: tabular-nums; }
+
+/* Pa zmadhim me prekje të dyfishtë */
+html, button, a, input, select, textarea { touch-action: manipulation; }
+
+/* Fokusi i dukshëm për tastierën */
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 2px solid #216568; outline-offset: 2px;
+}
 
 /* Cleaner, more subtle scrollbar */
 ::-webkit-scrollbar {
@@ -48,19 +56,20 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #dccbb6;
+  background: #C5CED2;
   border-radius: 10px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #c4ad92;
+  background: #A7B3B8;
 }
 
 button {
   user-select: none;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
 }
+button:disabled { cursor: default; }
 
 input, select {
   outline: none;
@@ -106,3 +115,32 @@ html.tablet input, html.tablet textarea {
   -webkit-user-select: text;
   user-select: text;
 }
+
+/* ── Paneli i menaxherit: rrjeta që kalon në një kolonë në ekran të ngushtë ── */
+.adm { --pad: 24px 28px; }
+@media (max-width: 1023px) { .adm { --pad: 20px 16px; } }
+@media (max-width: 699px)  { .adm { --pad: 14px 12px; } }
+.g2, .g3, .g4a, .gline, .gauto { display: grid; }
+.g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.g4a { grid-template-columns: repeat(3, minmax(0, 1fr)) auto; }
+.gline { grid-template-columns: 2fr 1fr 1fr 1fr 1fr auto; }
+.gauto { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+@media (max-width: 899px) {
+  .g3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .g4a { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .gline { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 759px) {
+  .g2 { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 559px) {
+  .g3, .g4a, .gline, .gauto { grid-template-columns: minmax(0, 1fr); }
+}
+/* Tabelat lëvizin brenda kartës, jo i gjithë ekrani */
+.tscroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.tscroll table { min-width: 100%; }
+.adm td, .adm th { font-variant-numeric: tabular-nums; }
+.adm td:last-child, .adm th:last-child { text-align: right; }
+.chips { scrollbar-width: none; }
+.chips::-webkit-scrollbar { display: none; }
