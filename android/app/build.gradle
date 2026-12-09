@@ -13,8 +13,8 @@ android {
     defaultConfig {
         applicationId "com.cafepos.tablet"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode 2110
-        versionName "2.11.0"
+        versionCode 2120
+        versionName "2.12.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -22,7 +22,29 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    // Nënshkrimi i përhershëm: çdo version i ri instalohet sipër të vjetrit
+    // (pa e fshirë programin dhe të dhënat). Çelësi NUK është në projekt:
+    // në GitHub vjen nga sekretet ANDROID_KEYSTORE_*, lokalisht nga
+    // %USERPROFILE%\.cafepos-license\android\cafepos-tablet.p12
+    def ksFile = System.getenv('CAFEPOS_KEYSTORE') ?: "${System.getProperty('user.home')}/.cafepos-license/android/cafepos-tablet.p12"
+    def ksPassFile = new File("${System.getProperty('user.home')}/.cafepos-license/android/keystore-password.txt")
+    def ksPass = System.getenv('CAFEPOS_KEYSTORE_PASSWORD') ?: (ksPassFile.exists() ? ksPassFile.text.trim() : null)
+    def hasKeystore = new File(ksFile).exists() && ksPass
+    signingConfigs {
+        if (hasKeystore) {
+            stable {
+                storeFile file(ksFile)
+                storeType 'pkcs12'
+                storePassword ksPass
+                keyAlias 'cafepos'
+                keyPassword ksPass
+            }
+        }
+    }
     buildTypes {
+        debug {
+            if (hasKeystore) signingConfig signingConfigs.stable
+        }
         release {
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'

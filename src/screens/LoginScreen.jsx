@@ -2,9 +2,9 @@ import { useState, useEffect, useRef } from 'react'
 import { useLang } from '../lang/LangContext'
 
 const DEMO_STAFF = [
-  { id:1, name:'Marco Romano', role:'admin',  pin:'1234', avatar_color:'#3b82f6' },
-  { id:2, name:'Sofia Greco',  role:'waiter', pin:'1111', avatar_color:'#16a34a' },
-  { id:3, name:'Luca Bianchi', role:'waiter', pin:'2222', avatar_color:'#f97316' },
+  { id:1, name:'Marco Romano', role:'admin',  pin:'1234', avatar_color:'#b06d36' },
+  { id:2, name:'Sofia Greco',  role:'waiter', pin:'1111', avatar_color:'#4f7d47' },
+  { id:3, name:'Luca Bianchi', role:'waiter', pin:'2222', avatar_color:'#c97a2c' },
 ]
 
 export default function LoginScreen({ onLogin }) {
@@ -183,7 +183,7 @@ export default function LoginScreen({ onLogin }) {
   return (
     <div style={{
       display:'flex', height:'var(--app-h, 100vh)', overflow:'hidden',
-      fontFamily:'"Inter",system-ui,sans-serif'
+      fontFamily:'var(--font-ui)'
     }}>
       <style>{`
         @keyframes shake {
@@ -193,43 +193,43 @@ export default function LoginScreen({ onLogin }) {
         }
         @keyframes fadeIn { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
         .pin-btn { transition: all .1s; }
-        .pin-btn:hover { background: #f1f5f9 !important; }
+        .pin-btn:hover { background: #f5eee4 !important; }
         .pin-btn:active { transform: scale(0.92) !important; }
       `}</style>
 
       {/* Left — Branding */}
       <div style={{
         width:'42%',
-        background:'linear-gradient(160deg, #0f1117 0%, #1a1f2e 100%)',
+        background:'radial-gradient(120% 90% at 20% 0%, #4a3324 0%, #2b1d14 55%, #1f140d 100%)',
         display:'flex', flexDirection:'column', alignItems:'center',
         justifyContent:'center', padding:48, position:'relative', overflow:'hidden'
       }}>
-        <div style={{ position:'absolute', top:-100, right:-100, width:400, height:400, borderRadius:'50%', background:'rgba(37,99,235,0.04)', pointerEvents:'none' }}/>
-        <div style={{ position:'absolute', bottom:-80, left:-80, width:300, height:300, borderRadius:'50%', background:'rgba(22,163,74,0.04)', pointerEvents:'none' }}/>
+        <div style={{ position:'absolute', top:-100, right:-100, width:400, height:400, borderRadius:'50%', background:'rgba(201,143,36,0.07)', pointerEvents:'none' }}/>
+        <div style={{ position:'absolute', bottom:-80, left:-80, width:300, height:300, borderRadius:'50%', background:'rgba(79,125,71,0.04)', pointerEvents:'none' }}/>
 
         {/* Logo */}
         <div onClick={handleLogoClick} style={{ textAlign:'center', animation:'fadeIn .5s ease', cursor:'default' }}>
           <div style={{
             width:80, height:80,
-            background:'linear-gradient(135deg,#2563eb,#1d4ed8)',
+            background:'linear-gradient(135deg,#9a5b2a,#7c4720)',
             borderRadius:22, display:'flex', alignItems:'center', justifyContent:'center',
-            margin:'0 auto 24px', fontSize:36, fontWeight:900, color:'#fff',
-            boxShadow:'0 20px 40px rgba(37,99,235,0.3)'
+            margin:'0 auto 24px', fontSize:40, fontWeight:600, color:'#fbf7f1', fontFamily:'var(--font-display)',
+            boxShadow:'0 20px 40px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.15)'
           }}>C</div>
-          <div style={{ fontSize:32, fontWeight:900, color:'#f1f5f9', letterSpacing:'-1px', marginBottom:8 }}>
+          <div className="display" style={{ fontSize:38, fontWeight:600, color:'#fbf7f1', marginBottom:10 }}>
             {cafeName}
           </div>
-          <div style={{ fontSize:12, color:'#475569', fontWeight:600, letterSpacing:'0.2em', textTransform:'uppercase' }}>
+          <div style={{ fontSize:12, color:'#c4ad92', fontWeight:600, letterSpacing:'0.22em', textTransform:'uppercase' }}>
             Point of Sale System
           </div>
         </div>
 
         {/* Clock */}
         <div style={{ marginTop:64, textAlign:'center' }}>
-          <div style={{ fontSize:48, fontWeight:800, color:'#f1f5f9', letterSpacing:'-2px', fontVariantNumeric:'tabular-nums' }}>
+          <div className="display" style={{ fontSize:56, fontWeight:500, color:'#f0d9b5', fontVariantNumeric:'tabular-nums' }}>
             {time.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}
           </div>
-          <div style={{ fontSize:13, color:'#475569', marginTop:8, fontWeight:500 }}>
+          <div style={{ fontSize:13, color:'#a8957f', marginTop:8, fontWeight:500 }}>
             {time.toLocaleDateString([],{weekday:'long', day:'numeric', month:'long', year:'numeric'})}
           </div>
         </div>
@@ -238,26 +238,26 @@ export default function LoginScreen({ onLogin }) {
         <div style={{
           position:'absolute', bottom:32, left:'50%', transform:'translateX(-50%)',
           display:'flex', alignItems:'center', gap:8,
-          fontSize:10, color:'#334155', fontWeight:600,
+          fontSize:10, color:'#a8957f', fontWeight:600,
           textTransform:'uppercase', letterSpacing:'0.15em'
         }}>
-          <div style={{ width:6, height:6, borderRadius:'50%', background:'#16a34a', boxShadow:'0 0 8px #16a34a' }}/>
+          <div style={{ width:6, height:6, borderRadius:'50%', background:'#4f7d47', boxShadow:'0 0 8px #4f7d47' }}/>
           {t.rfidActive}
         </div>
       </div>
 
       {/* Right — PIN */}
       <div style={{
-        flex:1, background:'#f8fafc',
+        flex:1, background:'#fbf7f1',
         display:'flex', flexDirection:'column',
         alignItems:'center', justifyContent:'center', padding:40
       }}>
         <div style={{ width:'100%', maxWidth:320 }}>
           <div style={{ textAlign:'center', marginBottom:40 }}>
-            <div style={{ fontSize:20, fontWeight:800, color:'#0f172a', marginBottom:4 }}>
+            <div className="display" style={{ fontSize:28, fontWeight:600, color:'#2b1d14', marginBottom:6 }}>
               {t.staffAccess}
             </div>
-            <div style={{ fontSize:13, color:'#94a3b8' }}>
+            <div style={{ fontSize:13, color:'#a8957f' }}>
               {t.enterPin}
             </div>
           </div>
@@ -271,9 +271,9 @@ export default function LoginScreen({ onLogin }) {
               <div key={i} style={{
                 width:16, height:16, borderRadius:'50%',
                 transition:'all .2s',
-                background: error ? '#ef4444' : pin.length > i ? '#0f172a' : '#e2e8f0',
+                background: error ? '#c2532f' : pin.length > i ? '#2b1d14' : '#ece1d1',
                 transform: pin.length > i ? 'scale(1.15)' : 'scale(1)',
-                boxShadow: pin.length > i && !error ? '0 2px 8px rgba(15,23,42,0.3)' : 'none'
+                boxShadow: pin.length > i && !error ? '0 2px 8px rgba(43,29,20,0.3)' : 'none'
               }}/>
             ))}
           </div>
@@ -286,58 +286,58 @@ export default function LoginScreen({ onLogin }) {
                 disabled={loading}
                 style={{
                   height:72, borderRadius:16,
-                  background:'#fff', border:'1px solid #e2e8f0',
-                  color:'#0f172a', fontSize:22, fontWeight:700,
+                  background:'#fff', border:'1px solid #ece1d1',
+                  color:'#2b1d14', fontSize:26, fontWeight:500, fontFamily:'var(--font-display)',
                   cursor:'pointer', fontFamily:'inherit',
-                  boxShadow:'0 2px 8px rgba(0,0,0,0.06)'
+                  boxShadow:'0 1px 2px rgba(43,29,20,0.06)'
                 }}>{n}</button>
             ))}
             <button className="pin-btn" onClick={handleDelete}
               disabled={loading || pin.length===0}
               style={{
                 height:72, borderRadius:16, background:'#fff',
-                border:'1px solid #e2e8f0', color:'#94a3b8',
+                border:'1px solid #ece1d1', color:'#a8957f',
                 fontSize:20, cursor: pin.length===0 ? 'not-allowed' : 'pointer',
-                fontFamily:'inherit', boxShadow:'0 2px 8px rgba(0,0,0,0.06)'
+                fontFamily:'inherit', boxShadow:'0 1px 2px rgba(43,29,20,0.06)'
               }}>⌫</button>
             <button className="pin-btn"
               onClick={() => handleNumber('0')}
               disabled={loading}
               style={{
                 height:72, borderRadius:16,
-                background:'#fff', border:'1px solid #e2e8f0',
-                color:'#0f172a', fontSize:22, fontWeight:700,
-                cursor:'pointer', fontFamily:'inherit',
-                boxShadow:'0 2px 8px rgba(0,0,0,0.06)'
+                background:'#fff', border:'1px solid #ece1d1',
+                color:'#2b1d14', fontSize:26, fontWeight:500, fontFamily:'var(--font-display)',
+                cursor:'pointer',
+                boxShadow:'0 1px 2px rgba(43,29,20,0.06)'
               }}>0</button>
             <button className="pin-btn"
               onClick={() => pin.length===4 && submit(pin)}
               disabled={loading || pin.length < 4}
               style={{
                 height:72, borderRadius:16,
-                background: pin.length===4 ? '#0f172a' : '#f1f5f9',
+                background: pin.length===4 ? '#2b1d14' : '#f5eee4',
                 border:'none',
-                color: pin.length===4 ? '#fff' : '#94a3b8',
+                color: pin.length===4 ? '#fff' : '#a8957f',
                 fontSize:20, cursor: pin.length < 4 ? 'not-allowed' : 'pointer',
                 fontFamily:'inherit', transition:'all .15s',
-                boxShadow: pin.length===4 ? '0 4px 14px rgba(15,23,42,0.3)' : 'none'
+                boxShadow: pin.length===4 ? '0 4px 14px rgba(43,29,20,0.3)' : 'none'
               }}>→</button>
           </div>
 
           {error && (
-            <div style={{ textAlign:'center', marginTop:16, fontSize:13, color:'#ef4444', fontWeight:500 }}>
+            <div style={{ textAlign:'center', marginTop:16, fontSize:13, color:'#c2532f', fontWeight:500 }}>
               Incorrect PIN. Try again.
             </div>
           )}
 
-          <div style={{ textAlign:'center', marginTop:24, fontSize:11, color:'#cbd5e1' }}>
+          <div style={{ textAlign:'center', marginTop:24, fontSize:11, color:'#dccbb6' }}>
             {t.enterPin}
           </div>
 
           <div style={{ textAlign:'center', marginTop:14 }}>
             <button onClick={openLicensePanel} style={{
-              background:'transparent', border:'1px solid #e2e8f0', borderRadius:10,
-              padding:'8px 16px', color:'#64748b', fontSize:12, fontWeight:600,
+              background:'transparent', border:'1px solid #ece1d1', borderRadius:10,
+              padding:'8px 16px', color:'#7a6553', fontSize:12, fontWeight:600,
               cursor:'pointer', fontFamily:'inherit'
             }}>🔑 {t.newLicense||'Licencë e re'}</button>
           </div>
@@ -352,27 +352,27 @@ export default function LoginScreen({ onLogin }) {
           justifyContent:'center', zIndex:999, padding:24
         }}>
           <div style={{
-            background:'#fff', borderRadius:16, border:'1px solid #e2e8f0',
+            background:'#fff', borderRadius:16, border:'1px solid #ece1d1',
             padding:'32px 28px', width:'100%', maxWidth:380,
             boxShadow:'0 24px 48px rgba(0,0,0,0.15)'
           }}>
-            <div style={{ fontSize:16, fontWeight:800, color:'#0f172a', marginBottom:4 }}>
+            <div style={{ fontSize:16, fontWeight:800, color:'#2b1d14', marginBottom:4 }}>
               {t.licenseManagement}
             </div>
-            <div style={{ fontSize:12, color:'#94a3b8', marginBottom:16 }}>
+            <div style={{ fontSize:12, color:'#a8957f', marginBottom:16 }}>
               {t.enterKeyBelow}
             </div>
             {licInfo?.customer && (
-              <div style={{ background:'#f8fafc', border:'1px solid #e2e8f0', borderRadius:10, padding:'10px 12px', marginBottom:12, fontSize:12, color:'#334155' }}>
+              <div style={{ background:'#fbf7f1', border:'1px solid #ece1d1', borderRadius:10, padding:'10px 12px', marginBottom:12, fontSize:12, color:'#4a3a2e' }}>
                 <div style={{ fontWeight:700, marginBottom:2 }}>{t.currentLicense||'Licenca aktuale'}: {licInfo.customer}</div>
-                <div style={{ color: licInfo.valid ? '#16a34a' : '#ef4444' }}>
+                <div style={{ color: licInfo.valid ? '#4f7d47' : '#c2532f' }}>
                   {licInfo.lifetime
                     ? (t.licenseLifetime||'Pa afat')
                     : `${t.licenseValidUntil||'Vlen deri më'} ${licInfo.expiry}${licInfo.valid ? ` (${licInfo.daysLeft} ditë)` : ''}`}
                 </div>
               </div>
             )}
-            <div style={{ fontSize:11, color:'#16a34a', marginBottom:12 }}>
+            <div style={{ fontSize:11, color:'#4f7d47', marginBottom:12 }}>
               ✓ {t.licenseDataKept||'Të dhënat në këtë pajisje mbeten.'}
             </div>
             <input
@@ -384,8 +384,8 @@ export default function LoginScreen({ onLogin }) {
               autoFocus
               style={{
                 width:'100%', padding:'12px 14px', marginBottom:12,
-                background:'#f8fafc', border:'1px solid #e2e8f0',
-                borderRadius:10, color:'#0f172a', fontSize:13,
+                background:'#fbf7f1', border:'1px solid #ece1d1',
+                borderRadius:10, color:'#2b1d14', fontSize:13,
                 fontFamily:'"DM Mono",monospace', outline:'none',
                 boxSizing:'border-box', textAlign:'center'
               }}
@@ -393,22 +393,22 @@ export default function LoginScreen({ onLogin }) {
             {revokeMsg && (
               <div style={{
                 padding:'8px 12px', borderRadius:8, marginBottom:12, fontSize:12,
-                background: revokeMsg.startsWith('Error') ? '#fef2f2' : '#f0fdf4',
-                color:      revokeMsg.startsWith('Error') ? '#ef4444' : '#16a34a',
-                border:     revokeMsg.startsWith('Error') ? '1px solid #fecaca' : '1px solid #bbf7d0'
+                background: revokeMsg.startsWith('Error') ? '#fcf1ec' : '#f0f5ec',
+                color:      revokeMsg.startsWith('Error') ? '#c2532f' : '#4f7d47',
+                border:     revokeMsg.startsWith('Error') ? '1px solid #f2d0c3' : '1px solid #d3e4cb'
               }}>{revokeMsg}</div>
             )}
             <div style={{ display:'flex', gap:10 }}>
               <button onClick={handleRevokeSubmit} style={{
-                flex:1, padding:'11px', background:'#0f172a', border:'none',
+                flex:1, padding:'11px', background:'#2b1d14', border:'none',
                 borderRadius:10, color:'#fff', fontSize:11, fontWeight:700,
                 textTransform:'uppercase', cursor:'pointer', fontFamily:'inherit'
               }}>{t.applyKey}</button>
               <button onClick={() => {
                 setShowRevoke(false); setRevokeKey(''); setRevokeMsg(''); setClickCount(0)
               }} style={{
-                flex:1, padding:'11px', background:'#f1f5f9', border:'1px solid #e2e8f0',
-                borderRadius:10, color:'#64748b', fontSize:11, fontWeight:700,
+                flex:1, padding:'11px', background:'#f5eee4', border:'1px solid #ece1d1',
+                borderRadius:10, color:'#7a6553', fontSize:11, fontWeight:700,
                 textTransform:'uppercase', cursor:'pointer', fontFamily:'inherit'
               }}>{t.cancel}</button>
             </div>

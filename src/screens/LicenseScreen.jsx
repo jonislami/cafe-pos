@@ -36,25 +36,25 @@ export default function LicenseScreen({ onActivated, expiredInfo }) {
     <div style={{
       display:'flex', flexDirection:'column', alignItems:'center',
       justifyContent:'center', minHeight:'var(--app-h, 100vh)',
-      background:'#f8fafc', fontFamily:'"Inter",system-ui,sans-serif', padding:24
+      background:'#fbf7f1', fontFamily:'var(--font-ui)', padding:24
     }}>
       <div style={{
         width:'100%', maxWidth:420, background:'#fff',
-        borderRadius:20, border:'1px solid #e2e8f0',
+        borderRadius:20, border:'1px solid #ece1d1',
         padding:'40px 36px', boxShadow:'0 4px 24px rgba(0,0,0,0.06)'
       }}>
         {/* Logo */}
         <div style={{ textAlign:'center', marginBottom:32 }}>
           <div style={{
-            width:44, height:44, background:'#0f172a', borderRadius:12,
+            width:44, height:44, background:'#2b1d14', borderRadius:12,
             display:'flex', alignItems:'center', justifyContent:'center',
             margin:'0 auto 14px', fontSize:20, fontWeight:900, color:'#fff'
           }}>C</div>
-          <div style={{ fontSize:20, fontWeight:800, color:'#0f172a', letterSpacing:'-0.5px' }}>
+          <div style={{ fontSize:20, fontWeight:800, color:'#2b1d14', letterSpacing:'-0.5px' }}>
             CaféPOS
           </div>
           <div style={{
-            fontSize:10, color:'#94a3b8', fontWeight:600,
+            fontSize:10, color:'#a8957f', fontWeight:600,
             letterSpacing:'0.2em', textTransform:'uppercase', marginTop:4
           }}>
             {t.licenseActivation || 'License Activation'}
@@ -64,14 +64,14 @@ export default function LicenseScreen({ onActivated, expiredInfo }) {
         {/* Expired warning */}
         {expiredInfo && (
           <div style={{
-            background:'#fef2f2', border:'1px solid #fecaca',
+            background:'#fcf1ec', border:'1px solid #f2d0c3',
             borderRadius:10, padding:'12px 16px', marginBottom:20,
-            fontSize:12, color:'#ef4444'
+            fontSize:12, color:'#c2532f'
           }}>
             <div style={{ fontWeight:700, marginBottom:2 }}>
               {expiredInfo.revoked ? 'Licenca është ndaluar' : (t.licenseExpired || 'License Expired')}
             </div>
-            <div style={{ color:'#f87171' }}>
+            <div style={{ color:'#d9785a' }}>
               {!expiredInfo.revoked && <>{t.licenseExpiredMsg || 'Your license expired on'} {expiredInfo.expiry}.<br/></>}
               {t.contactProvider || 'Please contact your provider for a new key.'}
             </div>
@@ -80,9 +80,9 @@ export default function LicenseScreen({ onActivated, expiredInfo }) {
 
         {!expiredInfo && (
           <div style={{
-            background:'#f8fafc', border:'1px solid #e2e8f0',
+            background:'#fbf7f1', border:'1px solid #ece1d1',
             borderRadius:10, padding:'12px 16px', marginBottom:24,
-            fontSize:12, color:'#64748b', lineHeight:1.6
+            fontSize:12, color:'#7a6553', lineHeight:1.6
           }}>
             {t.enterKey || 'Enter the license key provided by your software vendor to activate CaféPOS.'}
           </div>
@@ -91,7 +91,7 @@ export default function LicenseScreen({ onActivated, expiredInfo }) {
         {/* Key input */}
         <div style={{ marginBottom:16 }}>
           <div style={{
-            fontSize:10, fontWeight:700, color:'#94a3b8',
+            fontSize:10, fontWeight:700, color:'#a8957f',
             textTransform:'uppercase', letterSpacing:'0.12em', marginBottom:8
           }}>{t.licenseKey || 'License Key'}</div>
           <input
@@ -102,9 +102,9 @@ export default function LicenseScreen({ onActivated, expiredInfo }) {
             autoCorrect="off" autoCapitalize="characters" autoComplete="off" spellCheck={false}
             style={{
               width:'100%', padding:'12px 14px',
-              background:'#f8fafc',
-              border:`1px solid ${error ? '#fca5a5' : '#e2e8f0'}`,
-              borderRadius:10, color:'#0f172a', fontSize:14,
+              background:'#fbf7f1',
+              border:`1px solid ${error ? '#ebb4a2' : '#ece1d1'}`,
+              borderRadius:10, color:'#2b1d14', fontSize:14,
               fontFamily:'"DM Mono","Courier New",monospace',
               letterSpacing:'0.1em', outline:'none',
               boxSizing:'border-box', textAlign:'center'
@@ -114,17 +114,17 @@ export default function LicenseScreen({ onActivated, expiredInfo }) {
 
         {error && (
           <div style={{
-            fontSize:12, color:'#ef4444', marginBottom:14,
+            fontSize:12, color:'#c2532f', marginBottom:14,
             textAlign:'center', fontWeight:500
           }}>{error}</div>
         )}
 
         {success && (
           <div style={{
-            fontSize:12, color:'#16a34a', marginBottom:14,
+            fontSize:12, color:'#4f7d47', marginBottom:14,
             textAlign:'center', fontWeight:600,
-            background:'#f0fdf4', padding:'10px',
-            borderRadius:8, border:'1px solid #bbf7d0'
+            background:'#f0f5ec', padding:'10px',
+            borderRadius:8, border:'1px solid #d3e4cb'
           }}>
             {t.activatedMsg || 'License activated! Starting app...'}
           </div>
@@ -133,9 +133,9 @@ export default function LicenseScreen({ onActivated, expiredInfo }) {
         <button onClick={handleActivate}
           disabled={loading || success || !key.trim()} style={{
             width:'100%', padding:'13px',
-            background: success ? '#16a34a' : !key.trim() ? '#f1f5f9' : '#0f172a',
+            background: success ? '#4f7d47' : !key.trim() ? '#f5eee4' : '#2b1d14',
             border:'none', borderRadius:10,
-            color: !key.trim() ? '#94a3b8' : '#fff',
+            color: !key.trim() ? '#a8957f' : '#fff',
             fontSize:12, fontWeight:700,
             textTransform:'uppercase', letterSpacing:'0.1em',
             cursor: !key.trim() ? 'not-allowed' : 'pointer',
@@ -146,10 +146,10 @@ export default function LicenseScreen({ onActivated, expiredInfo }) {
 
         <div style={{
           marginTop:24, textAlign:'center',
-          fontSize:11, color:'#cbd5e1', lineHeight:1.6
+          fontSize:11, color:'#dccbb6', lineHeight:1.6
         }}>
           {t.needKey || 'Need a license key?'}<br/>
-          <span style={{ color:'#94a3b8', fontWeight:600 }}>
+          <span style={{ color:'#a8957f', fontWeight:600 }}>
             {t.contactSoftware || 'Contact your software provider'}
           </span>
         </div>

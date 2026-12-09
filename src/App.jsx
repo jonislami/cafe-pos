@@ -134,10 +134,10 @@ export default function App() {
       {showWarning && screen !== 'license' && (
         <div style={{
           padding:'8px 20px', textAlign:'center',
-          background: daysLeft <= 7 ? '#fef2f2' : '#fffbeb',
-          borderBottom: daysLeft <= 7 ? '1px solid #fecaca' : '1px solid #fde68a',
+          background: daysLeft <= 7 ? '#fcf1ec' : '#fdf8ec',
+          borderBottom: daysLeft <= 7 ? '1px solid #f2d0c3' : '1px solid #f0dca8',
           fontSize:12, fontWeight:600,
-          color: daysLeft <= 7 ? '#ef4444' : '#d97706'
+          color: daysLeft <= 7 ? '#c2532f' : '#a9731b'
         }}>
           {daysLeft <= 7
             ? `License expires in ${daysLeft} day${daysLeft!==1?'s':''}! Contact your provider immediately.`
@@ -149,13 +149,13 @@ export default function App() {
       {offline && mode === 'remote' && (
         <div style={{
           padding:'8px 20px', display:'flex', alignItems:'center', justifyContent:'center', gap:12,
-          background:'#fef2f2', borderBottom:'1px solid #fecaca',
-          fontSize:13, fontWeight:600, color:'#ef4444'
+          background:'#fcf1ec', borderBottom:'1px solid #f2d0c3',
+          fontSize:13, fontWeight:600, color:'#c2532f'
         }}>
           {t.devOffline || 'No connection to the computer.'}
           <button onClick={changeDevice} style={{
-            padding:'4px 10px', borderRadius:6, border:'1px solid #fecaca',
-            background:'#fff', color:'#ef4444', fontWeight:700, fontSize:12, cursor:'pointer'
+            padding:'4px 10px', borderRadius:6, border:'1px solid #f2d0c3',
+            background:'#fff', color:'#c2532f', fontWeight:700, fontSize:12, cursor:'pointer'
           }}>⚙ {t.devSettings || 'Device'}</button>
         </div>
       )}
@@ -165,8 +165,8 @@ export default function App() {
       {screen === 'checking' && (
         <div style={{
           flex:1, display:'flex', alignItems:'center', justifyContent:'center',
-          background:'#f8fafc', fontFamily:'Inter,system-ui,sans-serif',
-          fontSize:13, color:'#94a3b8'
+          background:'#fbf7f1', fontFamily:'var(--font-ui)',
+          fontSize:13, color:'#a8957f'
         }}>
           Loading...
         </div>
@@ -183,8 +183,8 @@ export default function App() {
       {(mode === 'remote' || mode === 'local') && (screen === 'login' || screen === 'license') && (
         <button onClick={changeDevice} title={t.devSettings || 'Device'} style={{
           position:'fixed', left:12, bottom:12, zIndex:50, padding:'8px 12px',
-          borderRadius:10, border:'1px solid #e2e8f0', background:'rgba(255,255,255,0.9)',
-          color:'#64748b', fontSize:12, fontWeight:600, cursor:'pointer'
+          borderRadius:10, border:'1px solid #ece1d1', background:'rgba(255,255,255,0.9)',
+          color:'#7a6553', fontSize:12, fontWeight:600, cursor:'pointer'
         }}>
           ⚙ {mode === 'remote'
             ? `${t.devConnectedTo || 'Connected to'} ${(getDeviceConfig()?.url || '').replace(/^https?:\/\//, '')}`

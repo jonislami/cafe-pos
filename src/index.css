@@ -1,11 +1,23 @@
 @import "tailwindcss";
 
 @theme {
-  --color-primary: #3b82f6; /* Professional Blue */
-  --color-primary-dark: #2563eb;
-  --color-bg-main: #0a0c10; /* Cleaner Darker Background */
-  --color-bg-card: #14171c;
-  --color-border-main: #23272f;
+  --color-primary: #9a5b2a;      /* karamel */
+  --color-primary-dark: #7c4720;
+  --color-bg-main: #fbf7f1;      /* krem */
+  --color-bg-card: #ffffff;
+  --color-border-main: #ece1d1;
+}
+
+/* ── Dizajni "kafene" ─────────────────────────────────────────────
+   Fontet janë brenda programit (punojnë pa internet):
+   Inter për tekstin, Fraunces (serif i ngrohtë) për titujt dhe shumat. */
+:root {
+  --font-ui: 'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Fraunces Variable', Georgia, 'Times New Roman', serif;
+  --espresso: #2b1d14;
+  --cream: #fbf7f1;
+  --caramel: #9a5b2a;
+  --line: #ece1d1;
 }
 
 * {
@@ -15,12 +27,15 @@
 }
 
 body {
-  background: var(--color-bg-main);
-  color: #e2e8f0;
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: var(--cream);
+  color: var(--espresso);
+  font-family: var(--font-ui);
+  font-feature-settings: 'cv11', 'ss01';
   overflow: hidden;
   -webkit-font-smoothing: antialiased;
 }
+
+.display { font-family: var(--font-display); font-optical-sizing: auto; letter-spacing: -0.01em; }
 
 /* Cleaner, more subtle scrollbar */
 ::-webkit-scrollbar {
@@ -33,12 +48,12 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #2d333b;
+  background: #dccbb6;
   border-radius: 10px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #444c56;
+  background: #c4ad92;
 }
 
 button {

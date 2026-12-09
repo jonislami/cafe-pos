@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
+import { avatarColor } from '../theme'
 import { useLang } from '../lang/LangContext'
 
 const CATS_KEYS = ['all','coffee','drinks','food','alcohol','desserts']
@@ -26,6 +27,10 @@ const DEMO_TABLES = [
   { id:7, name:'Table 7' }, { id:8, name:'Table 8' },
   { id:9, name:'Bar'     }, { id:10,name:'Terrace' },
 ]
+
+
+// Ngjyra e vogël për çdo kategori (shiriti mbi kartën e produktit)
+const CAT_COLOR = { coffee:'#9a5b2a', drinks:'#3f7f84', food:'#4f7d47', alcohol:'#8e3b46', desserts:'#b4566e' }
 
 export default function WaiterScreen({ user, onLogout }) {
   const t = useLang()
@@ -466,9 +471,9 @@ export default function WaiterScreen({ user, onLogout }) {
       <div style={{ fontFamily:'"DM Mono","Courier New",monospace', fontSize:12, lineHeight:1.9 }}>
         <div style={{ textAlign:'center', marginBottom:16 }}>
           <div style={{ fontSize:18, fontWeight:900, letterSpacing:'-0.5px', textTransform:'uppercase' }}>{cafeName}</div>
-          {isToGo && <div style={{ fontSize:12, fontWeight:700, color:'#f97316', marginTop:4 }}>{t.toGoOrder||'TO GO'}</div>}
+          {isToGo && <div style={{ fontSize:12, fontWeight:700, color:'#c97a2c', marginTop:4 }}>{t.toGoOrder||'TO GO'}</div>}
         </div>
-        <div style={{ borderTop:'1px dashed #e2e8f0', borderBottom:'1px dashed #e2e8f0', padding:'8px 0', margin:'0 0 14px', display:'flex', justifyContent:'space-between', fontSize:10, color:'#94a3b8', textTransform:'uppercase', fontWeight:600 }}>
+        <div style={{ borderTop:'1px dashed #ece1d1', borderBottom:'1px dashed #ece1d1', padding:'8px 0', margin:'0 0 14px', display:'flex', justifyContent:'space-between', fontSize:10, color:'#a8957f', textTransform:'uppercase', fontWeight:600 }}>
           <span>{new Date().toLocaleDateString()}</span>
           <span>{isToGo ? (t.toGo||'To Go') : selectedTable?.name}</span>
         </div>
@@ -479,33 +484,33 @@ export default function WaiterScreen({ user, onLogout }) {
                 <span style={{ flex:1 }}>{i.qty}x {i.name}{i.variant?` (${i.variant})`:''}</span>
                 <span style={{ fontWeight:700 }}>€{(Number(i.price)*Number(i.qty)).toFixed(2)}</span>
               </div>
-              {i.note && <div style={{ fontSize:10, color:'#94a3b8', fontStyle:'italic', paddingLeft:8 }}>{i.note}</div>}
+              {i.note && <div style={{ fontSize:10, color:'#a8957f', fontStyle:'italic', paddingLeft:8 }}>{i.note}</div>}
             </div>
           ))}
         </div>
         {subtotal !== total && (
           <>
-            <div style={{ display:'flex', justifyContent:'space-between', fontSize:11, color:'#64748b', marginBottom:3 }}>
+            <div style={{ display:'flex', justifyContent:'space-between', fontSize:11, color:'#7a6553', marginBottom:3 }}>
               <span>{t.subtotal||'Subtotal'}</span><span>€{subtotal.toFixed(2)}</span>
             </div>
-            <div style={{ display:'flex', justifyContent:'space-between', fontSize:11, color:'#16a34a', marginBottom:3 }}>
+            <div style={{ display:'flex', justifyContent:'space-between', fontSize:11, color:'#4f7d47', marginBottom:3 }}>
               <span>{t.discount||'Discount'}</span><span>-€{totalDiscount.toFixed(2)}</span>
             </div>
           </>
         )}
-        <div style={{ borderTop:'2px solid #0f172a', paddingTop:8, display:'flex', justifyContent:'space-between', fontSize:17, fontWeight:900 }}>
+        <div style={{ borderTop:'2px solid #2b1d14', paddingTop:8, display:'flex', justifyContent:'space-between', fontSize:17, fontWeight:900 }}>
           <span>{(t.total||'Total').toUpperCase()}</span>
           <span>€{total.toFixed(2)}</span>
         </div>
         {splitCount > 1 && (
-          <div style={{ textAlign:'center', marginTop:8, fontSize:12, color:'#8b5cf6', fontWeight:700 }}>
+          <div style={{ textAlign:'center', marginTop:8, fontSize:12, color:'#7d5a8c', fontWeight:700 }}>
             {t.splitWays||'Split'} {splitCount} {t.ways||'ways'}: €{splitAmount} {t.each||'each'}
           </div>
         )}
-        <div style={{ textAlign:'center', marginTop:14, fontSize:10, color:'#94a3b8' }}>
+        <div style={{ textAlign:'center', marginTop:14, fontSize:10, color:'#a8957f' }}>
           {user.name.split(' ')[0]} · {new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}
         </div>
-        <div style={{ textAlign:'center', marginTop:4, fontSize:10, color:'#94a3b8', fontStyle:'italic' }}>
+        <div style={{ textAlign:'center', marginTop:4, fontSize:10, color:'#a8957f', fontStyle:'italic' }}>
           {cafeFooter}
         </div>
       </div>
@@ -515,7 +520,7 @@ export default function WaiterScreen({ user, onLogout }) {
   return (
     <div style={{
       display:'flex', height:'var(--app-h, 100vh)', overflow:'hidden',
-      fontFamily:'"Inter",system-ui,sans-serif', background:'#f1f5f9',
+      fontFamily:'var(--font-ui)', background:'#f5eee4',
       position:'relative'
     }}>
       <style>{`
@@ -523,7 +528,7 @@ export default function WaiterScreen({ user, onLogout }) {
         .touch { transition:all .1s; user-select:none; }
         .touch:active { transform:scale(0.96) !important; opacity:0.85; }
         ::-webkit-scrollbar { width:4px; }
-        ::-webkit-scrollbar-thumb { background:#cbd5e1; border-radius:4px; }
+        ::-webkit-scrollbar-thumb { background:#dccbb6; border-radius:4px; }
         @media print {
           * { display:none !important; }
           #thermal-receipt { display:block !important; }
@@ -578,49 +583,49 @@ export default function WaiterScreen({ user, onLogout }) {
       </div>
 
       {/* ── Sidebar ── */}
-      <div style={{ width:80, background:'#0f172a', display:'flex', flexDirection:'column', alignItems:'center', padding:'16px 0', gap:8, flexShrink:0 }}>
-        <div style={{ width:48, height:48, borderRadius:14, background:user.avatar_color||'#2563eb', display:'flex', alignItems:'center', justifyContent:'center', fontSize:16, fontWeight:800, color:'#fff', marginBottom:8 }}>
+      <div style={{ width:80, background:'#2b1d14', display:'flex', flexDirection:'column', alignItems:'center', padding:'16px 0', gap:8, flexShrink:0 }}>
+        <div style={{ width:48, height:48, borderRadius:14, background:avatarColor(user.avatar_color), display:'flex', alignItems:'center', justifyContent:'center', fontSize:16, fontWeight:800, color:'#fff', marginBottom:8 }}>
           {initials}
         </div>
 
-        <button className="touch" onClick={backToTables} style={{ width:56, height:56, borderRadius:14, border:'none', cursor:'pointer', background:screen==='tables'?'#2563eb':'rgba(255,255,255,0.08)', color:'#fff', fontSize:10, fontWeight:700, textTransform:'uppercase', letterSpacing:'0.05em', fontFamily:'inherit', display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center', gap:3 }}>
+        <button className="touch" onClick={backToTables} style={{ width:56, height:56, borderRadius:14, border:'none', cursor:'pointer', background:screen==='tables'?'#9a5b2a':'rgba(255,255,255,0.08)', color:'#fff', fontSize:10, fontWeight:700, textTransform:'uppercase', letterSpacing:'0.05em', fontFamily:'inherit', display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center', gap:3 }}>
           <div style={{ fontSize:20, lineHeight:1 }}>▦</div>
           <div style={{ fontSize:8 }}>{t.tables||'Tables'}</div>
         </button>
 
         {selectedTable && (
-          <button className="touch" style={{ width:56, height:56, borderRadius:14, border:'none', cursor:'pointer', background:screen==='order'?'#2563eb':'rgba(255,255,255,0.08)', color:'#fff', fontSize:10, fontWeight:700, fontFamily:'inherit', display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center', gap:3 }}>
+          <button className="touch" style={{ width:56, height:56, borderRadius:14, border:'none', cursor:'pointer', background:screen==='order'?'#9a5b2a':'rgba(255,255,255,0.08)', color:'#fff', fontSize:10, fontWeight:700, fontFamily:'inherit', display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center', gap:3 }}>
             <div style={{ fontSize:18, lineHeight:1 }}>≡</div>
             <div style={{ fontSize:8, textTransform:'uppercase' }}>{t.order||'Order'}</div>
           </button>
         )}
 
         {happyDiscount > 0 && (
-          <div style={{ width:56, padding:'8px 4px', background:'rgba(249,115,22,0.2)', borderRadius:10, textAlign:'center' }}>
-            <div style={{ fontSize:9, color:'#fb923c', fontWeight:800, textTransform:'uppercase', letterSpacing:'0.04em' }}>{t.happyHour||'Happy'}</div>
-            <div style={{ fontSize:13, color:'#fb923c', fontWeight:900 }}>-{happyDiscount}%</div>
+          <div style={{ width:56, padding:'8px 4px', background:'rgba(201,122,44,0.2)', borderRadius:10, textAlign:'center' }}>
+            <div style={{ fontSize:9, color:'#dc9a55', fontWeight:800, textTransform:'uppercase', letterSpacing:'0.04em' }}>{t.happyHour||'Happy'}</div>
+            <div style={{ fontSize:13, color:'#dc9a55', fontWeight:900 }}>-{happyDiscount}%</div>
           </div>
         )}
 
         <div style={{ flex:1 }}/>
 
         <div style={{ width:60, padding:'8px 4px', background:'rgba(34,197,94,0.12)', borderRadius:10, textAlign:'center' }}>
-          <div style={{ fontSize:8, color:'#22c55e', fontWeight:800, textTransform:'uppercase', letterSpacing:'0.04em', marginBottom:2 }}>Kuleta</div>
-          <div style={{ fontSize:13, color:'#22c55e', fontWeight:900 }}>€{wallet.current_wallet.toFixed(0)}</div>
+          <div style={{ fontSize:8, color:'#68995d', fontWeight:800, textTransform:'uppercase', letterSpacing:'0.04em', marginBottom:2 }}>Kuleta</div>
+          <div style={{ fontSize:13, color:'#68995d', fontWeight:900 }}>€{wallet.current_wallet.toFixed(0)}</div>
         </div>
 
-        <div style={{ fontSize:9, color:'#475569', fontWeight:600, textTransform:'uppercase', textAlign:'center', padding:'0 4px', marginTop:4, marginBottom:4 }}>
+        <div style={{ fontSize:9, color:'#5c4a3c', fontWeight:600, textTransform:'uppercase', textAlign:'center', padding:'0 4px', marginTop:4, marginBottom:4 }}>
           {user.name.split(' ')[0]}
         </div>
 
         {!dayAlreadyClosed && (
-          <button className="touch" onClick={() => setShowCloseDay(true)} style={{ width:56, height:56, borderRadius:14, border:'none', cursor:'pointer', background:'rgba(245,158,11,0.15)', color:'#f59e0b', fontSize:10, fontWeight:700, fontFamily:'inherit', display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center', gap:3 }}>
+          <button className="touch" onClick={() => setShowCloseDay(true)} style={{ width:56, height:56, borderRadius:14, border:'none', cursor:'pointer', background:'rgba(245,158,11,0.15)', color:'#c98f24', fontSize:10, fontWeight:700, fontFamily:'inherit', display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center', gap:3 }}>
             <div style={{ fontSize:16, lineHeight:1 }}>◼</div>
             <div style={{ fontSize:7, textTransform:'uppercase', letterSpacing:'0.04em', textAlign:'center', lineHeight:1.2 }}>Mbyll<br/>Ditën</div>
           </button>
         )}
 
-        <button className="touch" onClick={onLogout} style={{ width:56, height:56, borderRadius:14, border:'none', cursor:'pointer', background:'rgba(239,68,68,0.15)', color:'#ef4444', fontSize:10, fontWeight:700, fontFamily:'inherit', display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center', gap:3 }}>
+        <button className="touch" onClick={onLogout} style={{ width:56, height:56, borderRadius:14, border:'none', cursor:'pointer', background:'rgba(194,83,47,0.15)', color:'#c2532f', fontSize:10, fontWeight:700, fontFamily:'inherit', display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center', gap:3 }}>
           <div style={{ fontSize:18, lineHeight:1 }}>←</div>
           <div style={{ fontSize:8, textTransform:'uppercase' }}>{t.out||'Exit'}</div>
         </button>
@@ -630,26 +635,26 @@ export default function WaiterScreen({ user, onLogout }) {
       <div style={{ flex:1, display:'flex', flexDirection:'column', overflow:'hidden', position:'relative' }}>
 
         {/* Top bar */}
-        <div style={{ height:56, background:'#fff', borderBottom:'1px solid #e2e8f0', display:'flex', alignItems:'center', padding:'0 20px', justifyContent:'space-between', flexShrink:0 }}>
+        <div style={{ height:56, background:'#fff', borderBottom:'1px solid #ece1d1', display:'flex', alignItems:'center', padding:'0 20px', justifyContent:'space-between', flexShrink:0 }}>
           <div style={{ display:'flex', alignItems:'center', gap:12 }}>
             {screen==='order' && (
-              <button className="touch" onClick={backToTables} style={{ background:'#f1f5f9', border:'1px solid #e2e8f0', borderRadius:10, color:'#64748b', cursor:'pointer', padding:'8px 16px', fontSize:13, fontWeight:700, fontFamily:'inherit' }}>
+              <button className="touch" onClick={backToTables} style={{ background:'#f5eee4', border:'1px solid #ece1d1', borderRadius:10, color:'#7a6553', cursor:'pointer', padding:'8px 16px', fontSize:13, fontWeight:700, fontFamily:'inherit' }}>
                 {t.backToTables||'Back'}
               </button>
             )}
-            <div style={{ fontSize:16, fontWeight:700, color:'#0f172a' }}>
+            <div className="display" style={{ fontSize:19, fontWeight:600, color:'#2b1d14' }}>
               {screen==='tables' ? `${t.staffAccess?.split(' ')[0]||'Hello'}, ${user.name.split(' ')[0]}` : selectedTable?.name}
             </div>
             {isToGo && screen==='order' && (
-              <span style={{ background:'#f97316', color:'#fff', fontSize:11, fontWeight:700, padding:'4px 12px', borderRadius:20 }}>TO GO</span>
+              <span style={{ background:'#c97a2c', color:'#fff', fontSize:11, fontWeight:700, padding:'4px 12px', borderRadius:20 }}>TO GO</span>
             )}
             {happyDiscount > 0 && screen==='order' && (
-              <span style={{ background:'#f97316', color:'#fff', fontSize:11, fontWeight:700, padding:'4px 12px', borderRadius:20 }}>
+              <span style={{ background:'#c97a2c', color:'#fff', fontSize:11, fontWeight:700, padding:'4px 12px', borderRadius:20 }}>
                 {t.happyHour||'Happy Hour'} -{happyDiscount}%
               </span>
             )}
             {dayAlreadyClosed && (
-              <span style={{ background:'#fef3c7', border:'1px solid #fde68a', color:'#d97706', fontSize:11, fontWeight:700, padding:'4px 12px', borderRadius:20 }}>
+              <span style={{ background:'#fbf0d6', border:'1px solid #f0dca8', color:'#a9731b', fontSize:11, fontWeight:700, padding:'4px 12px', borderRadius:20 }}>
                 Dita e mbyllur — vetëm pagesa
               </span>
             )}
@@ -657,15 +662,15 @@ export default function WaiterScreen({ user, onLogout }) {
           <div style={{ display:'flex', alignItems:'center', gap:8 }}>
             {screen==='order' && !dayAlreadyClosed && (
               <>
-                <button className="touch" onClick={() => setIsToGo(v=>!v)} style={{ padding:'8px 16px', borderRadius:10, border:'none', cursor:'pointer', background:isToGo?'#f97316':'#f1f5f9', color:isToGo?'#fff':'#64748b', fontSize:13, fontWeight:700, fontFamily:'inherit' }}>
+                <button className="touch" onClick={() => setIsToGo(v=>!v)} style={{ padding:'8px 16px', borderRadius:10, border:'none', cursor:'pointer', background:isToGo?'#c97a2c':'#f5eee4', color:isToGo?'#fff':'#7a6553', fontSize:13, fontWeight:700, fontFamily:'inherit' }}>
                   {t.toGo||'To Go'}
                 </button>
-                <button className="touch" onClick={() => setShowMerge(true)} style={{ padding:'8px 16px', borderRadius:10, border:'1px solid #e2e8f0', background:'#f1f5f9', color:'#64748b', cursor:'pointer', fontSize:13, fontWeight:700, fontFamily:'inherit' }}>
+                <button className="touch" onClick={() => setShowMerge(true)} style={{ padding:'8px 16px', borderRadius:10, border:'1px solid #ece1d1', background:'#f5eee4', color:'#7a6553', cursor:'pointer', fontSize:13, fontWeight:700, fontFamily:'inherit' }}>
                   {t.merge||'Merge'}
                 </button>
               </>
             )}
-            <div style={{ fontSize:14, fontWeight:600, color:'#64748b' }}>
+            <div style={{ fontSize:14, fontWeight:600, color:'#7a6553' }}>
               {new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}
             </div>
           </div>
@@ -674,92 +679,106 @@ export default function WaiterScreen({ user, onLogout }) {
         {/* ── TABLES SCREEN ── */}
         {screen==='tables' && (
           <div style={{ flex:1, overflowY:'auto', padding:16 }}>
-            <div style={{ display:'flex', gap:10, marginBottom:16 }}>
+            {/* Përmbledhja: një shirit i qetë në vend të katër kutive me ngjyra */}
+            <div style={{ display:'flex', alignItems:'stretch', background:'#fff', border:'1px solid #ece1d1', borderRadius:16, marginBottom:18, overflow:'hidden', boxShadow:'0 1px 2px rgba(43,29,20,0.04)' }}>
               {[
-                { label:t.occupied||'Occupied', value:Object.keys(tableInfo).length,                                   bg:'#fef2f2', color:'#dc2626', border:'#fecaca' },
-                { label:t.free    ||'Free',     value:tables.length-Object.keys(tableInfo).length,                     bg:'#f0fdf4', color:'#16a34a', border:'#bbf7d0' },
-                { label:t.mine    ||'Mine',     value:Object.values(tableInfo).filter(v=>v.waiter===user.name).length, bg:'#eff6ff', color:'#2563eb', border:'#bfdbfe' },
-              ].map(s => (
-                <div key={s.label} style={{ background:s.bg, border:`1px solid ${s.border}`, borderRadius:12, padding:'12px 20px', minWidth:110 }}>
-                  <div style={{ fontSize:10, color:s.color, fontWeight:700, textTransform:'uppercase', letterSpacing:'0.1em', marginBottom:4 }}>{s.label}</div>
-                  <div style={{ fontSize:26, fontWeight:800, color:s.color }}>{s.value}</div>
+                { label:t.occupied||'Occupied', value:Object.keys(tableInfo).length,                                   dot:'#2b1d14' },
+                { label:t.free    ||'Free',     value:tables.length-Object.keys(tableInfo).length,                     dot:'#68995d' },
+                { label:t.mine    ||'Mine',     value:Object.values(tableInfo).filter(v=>v.waiter===user.name).length, dot:'#c98f24' },
+              ].map((s, i) => (
+                <div key={s.label} style={{ padding:'12px 22px', borderRight:'1px solid #f5eee4', minWidth:120 }}>
+                  <div style={{ display:'flex', alignItems:'center', gap:7, fontSize:11, color:'#7a6553', fontWeight:600, textTransform:'uppercase', letterSpacing:'0.08em' }}>
+                    <span style={{ width:7, height:7, borderRadius:'50%', background:s.dot }}/>{s.label}
+                  </div>
+                  <div className="display" style={{ fontSize:26, fontWeight:600, color:'#2b1d14', lineHeight:1.2, marginTop:2 }}>{s.value}</div>
                 </div>
               ))}
-              <div style={{ background:'#f0fdf4', border:'1px solid #bbf7d0', borderRadius:12, padding:'12px 20px', minWidth:140 }}>
-                <div style={{ fontSize:10, color:'#16a34a', fontWeight:700, textTransform:'uppercase', letterSpacing:'0.1em', marginBottom:4 }}>Kuleta Aktuale</div>
-                <div style={{ fontSize:26, fontWeight:800, color:'#16a34a' }}>€{wallet.current_wallet.toFixed(2)}</div>
+              <div style={{ flex:1 }}/>
+              <div style={{ padding:'12px 24px', background:'#fbf7f1', borderLeft:'1px solid #f5eee4', textAlign:'right' }}>
+                <div style={{ fontSize:11, color:'#7a6553', fontWeight:600, textTransform:'uppercase', letterSpacing:'0.08em' }}>Kuleta aktuale</div>
+                <div className="display" style={{ fontSize:26, fontWeight:600, color:'#4f7d47', lineHeight:1.2, marginTop:2, fontVariantNumeric:'tabular-nums' }}>€{wallet.current_wallet.toFixed(2)}</div>
               </div>
             </div>
 
-            <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fill, minmax(160px,1fr))', gap:12 }}>
+            <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fill, minmax(168px,1fr))', gap:14 }}>
               {tables.map(tbl => {
                 const info     = tableInfo[String(tbl.id)]
                 const occupied = !!info
                 const isMine   = info?.waiter === user.name
                 const disabled = dayAlreadyClosed && !occupied
                 return (
-                  <button key={tbl.id} className="touch" onClick={() => selectTable(tbl)} style={{ background:occupied?'#dc2626':'#16a34a', border:'none', borderRadius:16, padding:'20px 16px', cursor:disabled?'not-allowed':'pointer', minHeight:110, display:'flex', flexDirection:'column', justifyContent:'space-between', boxShadow:occupied?'0 4px 16px rgba(220,38,38,0.25)':'0 4px 16px rgba(22,163,74,0.15)', position:'relative', overflow:'hidden', opacity:disabled?0.4:1 }}>
+                  <button key={tbl.id} className="touch" onClick={() => selectTable(tbl)} style={{
+                    background: occupied ? '#2b1d14' : '#fff',
+                    border: occupied ? (isMine ? '2px solid #c98f24' : '2px solid #2b1d14') : '1px solid #ece1d1',
+                    borderRadius:18, padding:'18px 18px 16px', cursor:disabled?'not-allowed':'pointer', minHeight:118,
+                    display:'flex', flexDirection:'column', justifyContent:'space-between', textAlign:'left',
+                    boxShadow: occupied ? '0 8px 20px rgba(43,29,20,0.18)' : '0 1px 2px rgba(43,29,20,0.05)',
+                    position:'relative', overflow:'hidden', opacity:disabled?0.4:1,
+                  }}>
                     {isMine && (
-                      <div style={{ position:'absolute', top:8, right:8, background:'rgba(255,255,255,0.25)', borderRadius:20, fontSize:9, fontWeight:700, color:'#fff', padding:'2px 7px', textTransform:'uppercase' }}>
+                      <div style={{ position:'absolute', top:12, right:12, background:'#c98f24', borderRadius:20, fontSize:9, fontWeight:800, color:'#2b1d14', padding:'3px 8px', textTransform:'uppercase', letterSpacing:'0.06em' }}>
                         {t.mine||'Mine'}
                       </div>
                     )}
-                    <div style={{ fontSize:16, fontWeight:800, color:'#fff', textAlign:'left' }}>{tbl.name}</div>
+                    <div className="display" style={{ fontSize:19, fontWeight:600, color: occupied ? '#fbf7f1' : '#2b1d14', paddingRight: isMine ? 48 : 0 }}>{tbl.name}</div>
                     {occupied ? (
-                      <div style={{ textAlign:'left' }}>
-                        <div style={{ fontSize:11, color:'rgba(255,255,255,0.75)', marginBottom:2 }}>{info.waiter?.split(' ')[0]}</div>
-                        <div style={{ fontSize:22, fontWeight:900, color:'#fff' }}>€{Number(info.total).toFixed(2)}</div>
+                      <div>
+                        <div style={{ fontSize:11, color:'#c4ad92', marginBottom:2, fontWeight:500 }}>{info.waiter?.split(' ')[0]}</div>
+                        <div className="display" style={{ fontSize:24, fontWeight:600, color:'#f0d9b5', fontVariantNumeric:'tabular-nums' }}>€{Number(info.total).toFixed(2)}</div>
                       </div>
                     ) : (
-                      <div style={{ fontSize:13, color:'rgba(255,255,255,0.75)', fontWeight:600, textAlign:'left' }}>{t.free||'Free'}</div>
+                      <div style={{ display:'flex', alignItems:'center', gap:7, fontSize:13, color:'#4f7d47', fontWeight:600 }}>
+                        <span style={{ width:8, height:8, borderRadius:'50%', background:'#68995d', boxShadow:'0 0 0 3px #e4efdf' }}/>
+                        {t.free||'Free'}
+                      </div>
                     )}
                   </button>
                 )
               })}
 
               {!dayAlreadyClosed && (
-                <button className="touch" onClick={() => { setIsToGo(true); setSelectedTable({ id:'togo', name:t.toGo||'To Go' }); setScreen('order') }} style={{ background:'#f97316', border:'none', borderRadius:16, padding:'20px 16px', cursor:'pointer', minHeight:110, display:'flex', flexDirection:'column', justifyContent:'space-between', boxShadow:'0 4px 16px rgba(249,115,22,0.25)' }}>
-                  <div style={{ fontSize:16, fontWeight:800, color:'#fff', textAlign:'left' }}>{t.toGo||'To Go'}</div>
-                  <div style={{ fontSize:13, color:'rgba(255,255,255,0.75)', fontWeight:600, textAlign:'left' }}>{t.takeaway||'Takeaway'}</div>
+                <button className="touch" onClick={() => { setIsToGo(true); setSelectedTable({ id:'togo', name:t.toGo||'To Go' }); setScreen('order') }} style={{ background:'#fbf3e8', border:'2px dashed #d9b48a', borderRadius:18, padding:'18px', cursor:'pointer', minHeight:118, display:'flex', flexDirection:'column', justifyContent:'space-between', textAlign:'left' }}>
+                  <div className="display" style={{ fontSize:19, fontWeight:600, color:'#7c4720' }}>{t.toGo||'To Go'}</div>
+                  <div style={{ fontSize:13, color:'#9a5b2a', fontWeight:600 }}>{t.takeaway||'Takeaway'}</div>
                 </button>
               )}
             </div>
 
             {dayAlreadyClosed && (
-              <div style={{ marginTop:20, background:'#fff', borderRadius:16, border:'1px solid #e2e8f0', padding:24 }}>
+              <div style={{ marginTop:20, background:'#fff', borderRadius:16, border:'1px solid #ece1d1', padding:24 }}>
                 <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:16, gap:12 }}>
-                  <div style={{ fontSize:15, fontWeight:800, color:'#0f172a' }}>
+                  <div style={{ fontSize:15, fontWeight:800, color:'#2b1d14' }}>
                     Raporti i Sotëm — Turni i Mbyllur
                   </div>
-                  <button className="touch" onClick={() => { setReopenPin(''); setReopenError(''); setShowReopen(true) }} style={{ padding:'12px 20px', background:'#2563eb', border:'none', borderRadius:12, color:'#fff', fontSize:13, fontWeight:800, textTransform:'uppercase', cursor:'pointer', fontFamily:'inherit' }}>
+                  <button className="touch" onClick={() => { setReopenPin(''); setReopenError(''); setShowReopen(true) }} style={{ padding:'12px 20px', background:'#9a5b2a', border:'none', borderRadius:12, color:'#fff', fontSize:13, fontWeight:800, textTransform:'uppercase', cursor:'pointer', fontFamily:'inherit' }}>
                     Rihap ditën
                   </button>
                 </div>
                 <div style={{ display:'grid', gridTemplateColumns:'repeat(4,1fr)', gap:12, marginBottom:16 }}>
                   {[
-                    { label:'Fond Fillestar',  value:`€${wallet.starting_cash.toFixed(2)}`,  color:'#64748b' },
-                    { label:'Porosi',          value:wallet.total_orders,                     color:'#2563eb' },
-                    { label:'Të Ardhura',      value:`€${Number(wallet.total_revenue).toFixed(2)}`, color:'#16a34a' },
-                    { label:'Zbritje',         value:`€${Number(wallet.total_discounts).toFixed(2)}`, color:'#ef4444' },
+                    { label:'Fond Fillestar',  value:`€${wallet.starting_cash.toFixed(2)}`,  color:'#7a6553' },
+                    { label:'Porosi',          value:wallet.total_orders,                     color:'#9a5b2a' },
+                    { label:'Të Ardhura',      value:`€${Number(wallet.total_revenue).toFixed(2)}`, color:'#4f7d47' },
+                    { label:'Zbritje',         value:`€${Number(wallet.total_discounts).toFixed(2)}`, color:'#c2532f' },
                   ].map(s => (
-                    <div key={s.label} style={{ background:'#f8fafc', borderRadius:12, padding:'14px 16px', border:'1px solid #f1f5f9' }}>
-                      <div style={{ fontSize:10, color:'#94a3b8', fontWeight:700, textTransform:'uppercase', letterSpacing:'0.08em', marginBottom:6 }}>{s.label}</div>
-                      <div style={{ fontSize:20, fontWeight:900, color:s.color }}>{s.value}</div>
+                    <div key={s.label} style={{ background:'#fbf7f1', borderRadius:12, padding:'14px 16px', border:'1px solid #f5eee4' }}>
+                      <div style={{ fontSize:10, color:'#a8957f', fontWeight:700, textTransform:'uppercase', letterSpacing:'0.08em', marginBottom:6 }}>{s.label}</div>
+                      <div className="display" style={{ fontSize:21, fontWeight:600, color:s.color }}>{s.value}</div>
                     </div>
                   ))}
                 </div>
                 <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr 1fr', gap:12 }}>
-                  <div style={{ background:'#f8fafc', borderRadius:12, padding:'14px 16px', border:'1px solid #f1f5f9', textAlign:'center' }}>
-                    <div style={{ fontSize:10, color:'#94a3b8', fontWeight:700, textTransform:'uppercase', letterSpacing:'0.08em', marginBottom:6 }}>Fond Fillestar</div>
-                    <div style={{ fontSize:22, fontWeight:900, color:'#64748b' }}>€{wallet.starting_cash.toFixed(2)}</div>
+                  <div style={{ background:'#fbf7f1', borderRadius:12, padding:'14px 16px', border:'1px solid #f5eee4', textAlign:'center' }}>
+                    <div style={{ fontSize:10, color:'#a8957f', fontWeight:700, textTransform:'uppercase', letterSpacing:'0.08em', marginBottom:6 }}>Fond Fillestar</div>
+                    <div className="display" style={{ fontSize:23, fontWeight:600, color:'#7a6553' }}>€{wallet.starting_cash.toFixed(2)}</div>
                   </div>
-                  <div style={{ background:'#f8fafc', borderRadius:12, padding:'14px 16px', border:'1px solid #f1f5f9', textAlign:'center' }}>
-                    <div style={{ fontSize:10, color:'#94a3b8', fontWeight:700, textTransform:'uppercase', letterSpacing:'0.08em', marginBottom:6 }}>Kuleta Aktuale</div>
-                    <div style={{ fontSize:22, fontWeight:900, color:'#0f172a' }}>€{wallet.current_wallet.toFixed(2)}</div>
+                  <div style={{ background:'#fbf7f1', borderRadius:12, padding:'14px 16px', border:'1px solid #f5eee4', textAlign:'center' }}>
+                    <div style={{ fontSize:10, color:'#a8957f', fontWeight:700, textTransform:'uppercase', letterSpacing:'0.08em', marginBottom:6 }}>Kuleta Aktuale</div>
+                    <div className="display" style={{ fontSize:23, fontWeight:600, color:'#2b1d14' }}>€{wallet.current_wallet.toFixed(2)}</div>
                   </div>
-                  <div style={{ background:'#f0fdf4', borderRadius:12, padding:'14px 16px', border:'1px solid #bbf7d0', textAlign:'center' }}>
-                    <div style={{ fontSize:10, color:'#16a34a', fontWeight:700, textTransform:'uppercase', letterSpacing:'0.08em', marginBottom:6 }}>Shitje Cash</div>
-                    <div style={{ fontSize:22, fontWeight:900, color:'#16a34a' }}>€{wallet.cash_collected.toFixed(2)}</div>
+                  <div style={{ background:'#f0f5ec', borderRadius:12, padding:'14px 16px', border:'1px solid #d3e4cb', textAlign:'center' }}>
+                    <div style={{ fontSize:10, color:'#4f7d47', fontWeight:700, textTransform:'uppercase', letterSpacing:'0.08em', marginBottom:6 }}>Shitje Cash</div>
+                    <div className="display" style={{ fontSize:23, fontWeight:600, color:'#4f7d47' }}>€{wallet.cash_collected.toFixed(2)}</div>
                   </div>
                 </div>
               </div>
@@ -770,34 +789,39 @@ export default function WaiterScreen({ user, onLogout }) {
         {/* ── ORDER SCREEN ── */}
         {screen==='order' && (
           <div style={{ flex:1, display:'flex', overflow:'hidden' }}>
-            <div style={{ width:108, background:'#0f1117', borderRight:'1px solid #1e293b', display:'flex', flexDirection:'column', padding:8, gap:5, overflowY:'auto', flexShrink:0 }}>
-              {CATS.map(c => (
-                <button key={c.key} className="touch" onClick={() => setCat(c.key)} style={{ padding:'12px 6px', borderRadius:10, border:'none', cursor:'pointer', background:cat===c.key?'#16a34a':'#1e293b', color:cat===c.key?'#fff':'#94a3b8', fontSize:11, fontWeight:700, textTransform:'uppercase', letterSpacing:'0.05em', fontFamily:'inherit', textAlign:'center' }}>
-                  {c.label}
-                </button>
-              ))}
+            <div style={{ width:116, background:'#f5eee4', borderRight:'1px solid #ece1d1', display:'flex', flexDirection:'column', padding:10, gap:6, overflowY:'auto', flexShrink:0 }}>
+              {CATS.map(c => {
+                const on = cat === c.key
+                return (
+                  <button key={c.key} className="touch" onClick={() => setCat(c.key)} style={{ padding:'14px 8px', borderRadius:12, border: on ? 'none' : '1px solid transparent', cursor:'pointer', background:on?'#2b1d14':'transparent', color:on?'#fbf7f1':'#7a6553', fontSize:12, fontWeight:700, letterSpacing:'0.02em', fontFamily:'inherit', textAlign:'center', display:'flex', flexDirection:'column', alignItems:'center', gap:6 }}>
+                    <span style={{ width:8, height:8, borderRadius:'50%', background: CAT_COLOR[c.key] || '#a8957f', opacity: on ? 1 : 0.8 }}/>
+                    {c.label}
+                  </button>
+                )
+              })}
             </div>
 
-            <div style={{ flex:1, overflowY:'auto', padding:10, display:'grid', gridTemplateColumns:'repeat(auto-fill, minmax(130px,1fr))', gap:7, alignContent:'start', background:'#1a1f2e' }}>
+            <div style={{ flex:1, overflowY:'auto', padding:14, display:'grid', gridTemplateColumns:'repeat(auto-fill, minmax(140px,1fr))', gap:10, alignContent:'start', background:'#fbf7f1' }}>
               {filtered.map(p => {
                 const hhPrice = happyDiscount > 0 ? Number(p.price)*(1-happyDiscount/100) : null
+                const accent = CAT_COLOR[p.category] || '#a8957f'
                 return (
-                  <button key={p.id} className="touch" onClick={() => handleProductTap(p)} disabled={dayAlreadyClosed} style={{ background:dayAlreadyClosed?'#2d3748':'#16a34a', border:'none', borderRadius:12, padding:'12px 10px', cursor:dayAlreadyClosed?'not-allowed':'pointer', display:'flex', flexDirection:'column', justifyContent:'space-between', minHeight:82, textAlign:'left', boxShadow:'0 2px 8px rgba(22,163,74,0.2)', opacity:dayAlreadyClosed?0.4:1 }}>
-                    <div style={{ fontSize:12, fontWeight:700, color:'#fff', lineHeight:1.3 }}>{p.name}</div>
+                  <button key={p.id} className="touch" onClick={() => handleProductTap(p)} disabled={dayAlreadyClosed} style={{ background:'#fff', border:'1px solid #ece1d1', borderTop:`4px solid ${accent}`, borderRadius:14, padding:'12px 12px 10px', cursor:dayAlreadyClosed?'not-allowed':'pointer', display:'flex', flexDirection:'column', justifyContent:'space-between', minHeight:88, textAlign:'left', boxShadow:'0 1px 2px rgba(43,29,20,0.05)', opacity:dayAlreadyClosed?0.4:1 }}>
+                    <div style={{ fontSize:13, fontWeight:600, color:'#2b1d14', lineHeight:1.3 }}>{p.name}</div>
                     <div>
-                      {hhPrice && <div style={{ fontSize:10, color:'rgba(255,255,255,0.6)', textDecoration:'line-through' }}>€{Number(p.price).toFixed(2)}</div>}
-                      <div style={{ fontSize:16, fontWeight:900, color:'#fff' }}>€{(hhPrice||Number(p.price)).toFixed(2)}</div>
+                      {hhPrice && <div style={{ fontSize:10, color:'#a8957f', textDecoration:'line-through' }}>€{Number(p.price).toFixed(2)}</div>}
+                      <div className="display" style={{ fontSize:18, fontWeight:600, color:'#7c4720', fontVariantNumeric:'tabular-nums' }}>€{(hhPrice||Number(p.price)).toFixed(2)}</div>
                     </div>
                   </button>
                 )
               })}
             </div>
 
-            <div style={{ width:300, background:'#fff', borderLeft:'1px solid #e2e8f0', display:'flex', flexDirection:'column', flexShrink:0 }}>
-              <div style={{ padding:'12px 14px', borderBottom:'1px solid #f1f5f9', display:'flex', justifyContent:'space-between', alignItems:'center', background:'#f8fafc' }}>
+            <div style={{ width:300, background:'#fff', borderLeft:'1px solid #ece1d1', display:'flex', flexDirection:'column', flexShrink:0 }}>
+              <div style={{ padding:'12px 14px', borderBottom:'1px solid #f5eee4', display:'flex', justifyContent:'space-between', alignItems:'center', background:'#fbf7f1' }}>
                 <div>
-                  <div style={{ fontSize:15, fontWeight:800, color:'#0f172a' }}>{selectedTable?.name}</div>
-                  <div style={{ fontSize:11, color:'#94a3b8', marginTop:1 }}>
+                  <div style={{ fontSize:15, fontWeight:800, color:'#2b1d14' }}>{selectedTable?.name}</div>
+                  <div style={{ fontSize:11, color:'#a8957f', marginTop:1 }}>
                     {user.name.split(' ')[0]} · {itemCount} {itemCount!==1?(t.items||'items'):(t.item||'item')}
                   </div>
                 </div>
@@ -808,7 +832,7 @@ export default function WaiterScreen({ user, onLogout }) {
                     setTableInfo(prev => { const n={...prev}; delete n[id]; return n })
                     if (!isToGo) syncTable(selectedTable.id, [])
                     setDiscount(0); setDiscountInput('')
-                  }} style={{ background:'#fef2f2', border:'1px solid #fecaca', borderRadius:8, color:'#ef4444', cursor:'pointer', padding:'8px 14px', fontSize:12, fontWeight:700, fontFamily:'inherit' }}>
+                  }} style={{ background:'#fcf1ec', border:'1px solid #f2d0c3', borderRadius:8, color:'#c2532f', cursor:'pointer', padding:'8px 14px', fontSize:12, fontWeight:700, fontFamily:'inherit' }}>
                     {t.clearAll||'Clear'}
                   </button>
                 )}
@@ -817,30 +841,30 @@ export default function WaiterScreen({ user, onLogout }) {
               <div style={{ flex:1, overflowY:'auto', padding:'8px 10px' }}>
                 {currentOrder.length===0 ? (
                   <div style={{ display:'flex', alignItems:'center', justifyContent:'center', height:'100%', flexDirection:'column', gap:8 }}>
-                    <div style={{ fontSize:32, color:'#e2e8f0' }}>—</div>
-                    <div style={{ fontSize:13, color:'#94a3b8', fontWeight:600, textTransform:'uppercase', letterSpacing:'0.1em' }}>
+                    <div style={{ fontSize:32, color:'#ece1d1' }}>—</div>
+                    <div style={{ fontSize:13, color:'#a8957f', fontWeight:600, textTransform:'uppercase', letterSpacing:'0.1em' }}>
                       {t.selectProducts||'Select products'}
                     </div>
                   </div>
                 ) : currentOrder.map(i => (
-                  <div key={i._key} style={{ padding:'8px 10px', marginBottom:5, background:'#f8fafc', borderRadius:12, border:'1px solid #f1f5f9' }}>
+                  <div key={i._key} style={{ padding:'8px 10px', marginBottom:5, background:'#fbf7f1', borderRadius:12, border:'1px solid #f5eee4' }}>
                     <div style={{ display:'flex', alignItems:'center', gap:8 }}>
                       <div style={{ flex:1, minWidth:0 }}>
-                        <div style={{ fontSize:13, fontWeight:600, color:'#0f172a', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>
+                        <div style={{ fontSize:13, fontWeight:600, color:'#2b1d14', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>
                           {i.name}{i.variant?` (${i.variant})`:''}</div>
-                        <div style={{ fontSize:11, color:'#94a3b8' }}>€{Number(i.price).toFixed(2)}</div>
-                        {i.note && <div style={{ fontSize:10, color:'#f97316', fontStyle:'italic', marginTop:2 }}>{i.note}</div>}
+                        <div style={{ fontSize:11, color:'#a8957f' }}>€{Number(i.price).toFixed(2)}</div>
+                        {i.note && <div style={{ fontSize:10, color:'#c97a2c', fontStyle:'italic', marginTop:2 }}>{i.note}</div>}
                       </div>
                       {!dayAlreadyClosed && (
                         // Shënimi: buton i vogël në rresht (më parë rresht i plotë, zinte shumë vend në tablet)
-                        <button className="touch" title={t.addNote||'Add Note'} onClick={() => { setShowNote(i._key); setNoteText(i.note||'') }} style={{ width:34, height:34, flexShrink:0, background: i.note ? '#fff7ed' : '#fff', border:`1px ${i.note ? 'solid #fed7aa' : 'dashed #cbd5e1'}`, borderRadius:8, cursor:'pointer', fontSize:15, color: i.note ? '#f97316' : '#94a3b8', display:'flex', alignItems:'center', justifyContent:'center' }}>✎</button>
+                        <button className="touch" title={t.addNote||'Add Note'} onClick={() => { setShowNote(i._key); setNoteText(i.note||'') }} style={{ width:34, height:34, flexShrink:0, background: i.note ? '#fdf5ea' : '#fff', border:`1px ${i.note ? 'solid #f3d6b3' : 'dashed #dccbb6'}`, borderRadius:8, cursor:'pointer', fontSize:15, color: i.note ? '#c97a2c' : '#a8957f', display:'flex', alignItems:'center', justifyContent:'center' }}>✎</button>
                       )}
-                      <div style={{ display:'flex', alignItems:'center', gap:3, background:'#fff', borderRadius:10, padding:'4px 6px', border:'1px solid #e2e8f0' }}>
-                        <button className="touch" onClick={() => changeQty(i._key,-1)} style={{ width:30, height:30, background:'#f1f5f9', border:'none', borderRadius:8, cursor:'pointer', fontSize:18, fontWeight:700, color:'#64748b', display:'flex', alignItems:'center', justifyContent:'center' }}>−</button>
-                        <span style={{ fontSize:14, fontWeight:800, color:'#0f172a', minWidth:22, textAlign:'center' }}>{i.qty}</span>
-                        <button className="touch" onClick={() => changeQty(i._key,1)} disabled={dayAlreadyClosed} style={{ width:30, height:30, background:'#f1f5f9', border:'none', borderRadius:8, cursor:dayAlreadyClosed?'not-allowed':'pointer', fontSize:18, fontWeight:700, color:dayAlreadyClosed?'#cbd5e1':'#64748b', display:'flex', alignItems:'center', justifyContent:'center' }}>+</button>
+                      <div style={{ display:'flex', alignItems:'center', gap:3, background:'#fff', borderRadius:10, padding:'4px 6px', border:'1px solid #ece1d1' }}>
+                        <button className="touch" onClick={() => changeQty(i._key,-1)} style={{ width:30, height:30, background:'#f5eee4', border:'none', borderRadius:8, cursor:'pointer', fontSize:18, fontWeight:700, color:'#7a6553', display:'flex', alignItems:'center', justifyContent:'center' }}>−</button>
+                        <span style={{ fontSize:14, fontWeight:800, color:'#2b1d14', minWidth:22, textAlign:'center' }}>{i.qty}</span>
+                        <button className="touch" onClick={() => changeQty(i._key,1)} disabled={dayAlreadyClosed} style={{ width:30, height:30, background:'#f5eee4', border:'none', borderRadius:8, cursor:dayAlreadyClosed?'not-allowed':'pointer', fontSize:18, fontWeight:700, color:dayAlreadyClosed?'#dccbb6':'#7a6553', display:'flex', alignItems:'center', justifyContent:'center' }}>+</button>
                       </div>
-                      <div style={{ fontSize:13, fontWeight:700, color:'#0f172a', minWidth:48, textAlign:'right' }}>
+                      <div style={{ fontSize:13, fontWeight:700, color:'#2b1d14', minWidth:48, textAlign:'right' }}>
                         €{(Number(i.price)*Number(i.qty)).toFixed(2)}
                       </div>
                     </div>
@@ -848,14 +872,14 @@ export default function WaiterScreen({ user, onLogout }) {
                 ))}
               </div>
 
-              <div style={{ padding:'12px 12px 14px', borderTop:'1px solid #e2e8f0', background:'#fff' }}>
+              <div style={{ padding:'12px 12px 14px', borderTop:'1px solid #ece1d1', background:'#fff' }}>
                 {currentOrder.length > 0 && (
-                  <div style={{ marginBottom:10, padding:'8px 0', borderBottom:'1px dashed #e2e8f0' }}>
-                    <div style={{ display:'flex', justifyContent:'space-between', fontSize:12, color:'#64748b', marginBottom:3 }}>
+                  <div style={{ marginBottom:10, padding:'8px 0', borderBottom:'1px dashed #ece1d1' }}>
+                    <div style={{ display:'flex', justifyContent:'space-between', fontSize:12, color:'#7a6553', marginBottom:3 }}>
                       <span>{t.subtotal||'Subtotal'}</span><span>€{subtotal.toFixed(2)}</span>
                     </div>
                     {totalDiscount > 0 && (
-                      <div style={{ display:'flex', justifyContent:'space-between', fontSize:12, color:'#16a34a', marginBottom:3 }}>
+                      <div style={{ display:'flex', justifyContent:'space-between', fontSize:12, color:'#4f7d47', marginBottom:3 }}>
                         <span>{happyAmt>=discountAmt ? `${t.happyHour||'Happy Hour'} -${happyDiscount}%` : (t.discount||'Discount')}</span>
                         <span>-€{totalDiscount.toFixed(2)}</span>
                       </div>
@@ -864,27 +888,27 @@ export default function WaiterScreen({ user, onLogout }) {
                 )}
 
                 <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:10 }}>
-                  <div style={{ fontSize:14, fontWeight:700, color:'#94a3b8', textTransform:'uppercase', letterSpacing:'0.08em' }}>{t.total||'Total'}</div>
-                  <div style={{ fontSize:30, fontWeight:900, color:'#0f172a', letterSpacing:'-1px' }}>€{total.toFixed(2)}</div>
+                  <div style={{ fontSize:14, fontWeight:700, color:'#a8957f', textTransform:'uppercase', letterSpacing:'0.08em' }}>{t.total||'Total'}</div>
+                  <div className="display" style={{ fontSize:34, fontWeight:600, color:'#2b1d14', fontVariantNumeric:'tabular-nums' }}>€{total.toFixed(2)}</div>
                 </div>
 
                 {!dayAlreadyClosed && (
                   <div style={{ display:'flex', gap:6, marginBottom:10 }}>
-                    <button className="touch" onClick={() => setShowDiscount(true)} style={{ flex:1, padding:'10px 0', background:'#eff6ff', border:'1px solid #bfdbfe', borderRadius:10, color:'#2563eb', fontSize:11, fontWeight:700, cursor:'pointer', fontFamily:'inherit', textTransform:'uppercase' }}>
+                    <button className="touch" onClick={() => setShowDiscount(true)} style={{ flex:1, padding:'10px 0', background:'#fbf3e8', border:'1px solid #ecd5b8', borderRadius:10, color:'#9a5b2a', fontSize:11, fontWeight:700, cursor:'pointer', fontFamily:'inherit', textTransform:'uppercase' }}>
                       {t.discount||'Discount'}
                     </button>
-                    <button className="touch" onClick={() => { setCashGiven(''); setShowCash(true) }} disabled={!currentOrder.length} style={{ flex:1, padding:'10px 0', background:'#f0fdf4', border:'1px solid #bbf7d0', borderRadius:10, color:'#16a34a', fontSize:11, fontWeight:700, cursor:!currentOrder.length?'not-allowed':'pointer', fontFamily:'inherit', textTransform:'uppercase', opacity:!currentOrder.length?0.5:1 }}>
+                    <button className="touch" onClick={() => { setCashGiven(''); setShowCash(true) }} disabled={!currentOrder.length} style={{ flex:1, padding:'10px 0', background:'#f0f5ec', border:'1px solid #d3e4cb', borderRadius:10, color:'#4f7d47', fontSize:11, fontWeight:700, cursor:!currentOrder.length?'not-allowed':'pointer', fontFamily:'inherit', textTransform:'uppercase', opacity:!currentOrder.length?0.5:1 }}>
                       Cash
                     </button>
-                    <button className="touch" onClick={() => setShowSplit(true)} disabled={!currentOrder.length} style={{ flex:1, padding:'10px 0', background:'#fdf4ff', border:'1px solid #e9d5ff', borderRadius:10, color:'#8b5cf6', fontSize:11, fontWeight:700, cursor:!currentOrder.length?'not-allowed':'pointer', fontFamily:'inherit', textTransform:'uppercase', opacity:!currentOrder.length?0.5:1 }}>
+                    <button className="touch" onClick={() => setShowSplit(true)} disabled={!currentOrder.length} style={{ flex:1, padding:'10px 0', background:'#f8f1f8', border:'1px solid #e4d4e7', borderRadius:10, color:'#7d5a8c', fontSize:11, fontWeight:700, cursor:!currentOrder.length?'not-allowed':'pointer', fontFamily:'inherit', textTransform:'uppercase', opacity:!currentOrder.length?0.5:1 }}>
                       Split
                     </button>
                   </div>
                 )}
 
                 {dayAlreadyClosed && currentOrder.length > 0 && (
-                  <div style={{ background:'#f0fdf4', border:'1px solid #bbf7d0', borderRadius:10, padding:'8px 0', marginBottom:10 }}>
-                    <button className="touch" onClick={() => { setCashGiven(''); setShowCash(true) }} style={{ width:'100%', background:'none', border:'none', color:'#16a34a', fontSize:12, fontWeight:700, cursor:'pointer', fontFamily:'inherit', textTransform:'uppercase' }}>
+                  <div style={{ background:'#f0f5ec', border:'1px solid #d3e4cb', borderRadius:10, padding:'8px 0', marginBottom:10 }}>
+                    <button className="touch" onClick={() => { setCashGiven(''); setShowCash(true) }} style={{ width:'100%', background:'none', border:'none', color:'#4f7d47', fontSize:12, fontWeight:700, cursor:'pointer', fontFamily:'inherit', textTransform:'uppercase' }}>
                       Llogarit Kusurin
                     </button>
                   </div>
@@ -892,34 +916,34 @@ export default function WaiterScreen({ user, onLogout }) {
 
                 <div style={{ display:'flex', gap:8 }}>
                   <button className="touch" onClick={handlePrintBill} disabled={!currentOrder.length} style={{
-                    flex:1, minHeight:72, background:!currentOrder.length?'#f1f5f9':'#fff',
-                    border:!currentOrder.length?'1px solid #e2e8f0':'2px solid #0f172a',
+                    flex:1, minHeight:72, background:!currentOrder.length?'#f5eee4':'#fff',
+                    border:!currentOrder.length?'1px solid #ece1d1':'2px solid #2b1d14',
                     borderRadius:14, cursor:!currentOrder.length?'not-allowed':'pointer',
                     fontFamily:'inherit', display:'flex', flexDirection:'column',
                     alignItems:'center', justifyContent:'center', gap:2
                   }}>
-                    <div style={{ fontSize:13, fontWeight:800, textTransform:'uppercase', letterSpacing:'0.06em', color:!currentOrder.length?'#cbd5e1':'#0f172a' }}>
+                    <div style={{ fontSize:13, fontWeight:800, textTransform:'uppercase', letterSpacing:'0.06em', color:!currentOrder.length?'#dccbb6':'#2b1d14' }}>
                       {t.print||'Print'}
                     </div>
-                    <div style={{ fontSize:9, color:!currentOrder.length?'#e2e8f0':'#94a3b8', fontWeight:600, textTransform:'uppercase', letterSpacing:'0.05em' }}>
+                    <div style={{ fontSize:9, color:!currentOrder.length?'#ece1d1':'#a8957f', fontWeight:600, textTransform:'uppercase', letterSpacing:'0.05em' }}>
                       Tavolina vazhdon
                     </div>
                   </button>
 
                   <button className="touch" onClick={handlePay} disabled={!currentOrder.length} style={{
                     flex:1, minHeight:72,
-                    background:!currentOrder.length?'#f1f5f9':'#16a34a',
+                    background:!currentOrder.length?'#f5eee4':'#4f7d47',
                     border:'none', borderRadius:14,
-                    color:!currentOrder.length?'#cbd5e1':'#fff',
+                    color:!currentOrder.length?'#dccbb6':'#fff',
                     cursor:!currentOrder.length?'not-allowed':'pointer',
                     fontFamily:'inherit', display:'flex', flexDirection:'column',
                     alignItems:'center', justifyContent:'center', gap:2,
-                    boxShadow:currentOrder.length?'0 4px 14px rgba(22,163,74,0.4)':'none'
+                    boxShadow:currentOrder.length?'0 4px 14px rgba(79,125,71,0.4)':'none'
                   }}>
                     <div style={{ fontSize:13, fontWeight:800, textTransform:'uppercase', letterSpacing:'0.06em' }}>
                       {t.pay||'Pay'}
                     </div>
-                    <div style={{ fontSize:9, color:!currentOrder.length?'#e2e8f0':'rgba(255,255,255,0.7)', fontWeight:600, textTransform:'uppercase', letterSpacing:'0.05em' }}>
+                    <div style={{ fontSize:9, color:!currentOrder.length?'#ece1d1':'rgba(255,255,255,0.7)', fontWeight:600, textTransform:'uppercase', letterSpacing:'0.05em' }}>
                       Mbyll tavolinën
                     </div>
                   </button>
@@ -935,17 +959,17 @@ export default function WaiterScreen({ user, onLogout }) {
         <div style={{ position:'fixed', inset:0, background:'rgba(0,0,0,0.75)', backdropFilter:'blur(10px)', display:'flex', alignItems:'center', justifyContent:'center', zIndex:300, padding:24 }}>
           <div style={{ background:'#fff', borderRadius:24, padding:'32px 28px', width:'100%', maxWidth:380, boxShadow:'0 40px 80px rgba(0,0,0,0.5)' }}>
             <div style={{ textAlign:'center', marginBottom:28 }}>
-              <div style={{ width:64, height:64, background:'#f0fdf4', border:'2px solid #bbf7d0', borderRadius:'50%', display:'flex', alignItems:'center', justifyContent:'center', margin:'0 auto 16px', fontSize:28, fontWeight:900, color:'#16a34a' }}>€</div>
-              <div style={{ fontSize:20, fontWeight:800, color:'#0f172a', marginBottom:6 }}>
+              <div style={{ width:64, height:64, background:'#f0f5ec', border:'2px solid #d3e4cb', borderRadius:'50%', display:'flex', alignItems:'center', justifyContent:'center', margin:'0 auto 16px', fontSize:28, fontWeight:900, color:'#4f7d47' }}>€</div>
+              <div style={{ fontSize:20, fontWeight:800, color:'#2b1d14', marginBottom:6 }}>
                 Mirë se erdhe, {user.name.split(' ')[0]}!
               </div>
-              <div style={{ fontSize:14, color:'#64748b', lineHeight:1.6 }}>
+              <div style={{ fontSize:14, color:'#7a6553', lineHeight:1.6 }}>
                 Sa para ke në kuletë në fillim të ditës?<br/>
-                <span style={{ fontSize:12, color:'#94a3b8' }}>Kjo pyetje shfaqet vetëm një herë në ditë</span>
+                <span style={{ fontSize:12, color:'#a8957f' }}>Kjo pyetje shfaqet vetëm një herë në ditë</span>
               </div>
             </div>
             <div style={{ marginBottom:20 }}>
-              <div style={{ padding:'16px', background:'#f8fafc', border:'2px solid #e2e8f0', borderRadius:14, textAlign:'right', fontSize:32, fontWeight:900, color:'#0f172a', marginBottom:12, letterSpacing:'-1px' }}>
+              <div style={{ padding:'16px', background:'#fbf7f1', border:'2px solid #ece1d1', borderRadius:14, textAlign:'right', fontSize:32, fontWeight:900, color:'#2b1d14', marginBottom:12, letterSpacing:'-1px' }}>
                 €{startingCashInput || '0'}
               </div>
               <div style={{ display:'grid', gridTemplateColumns:'repeat(3,1fr)', gap:8 }}>
@@ -953,21 +977,21 @@ export default function WaiterScreen({ user, onLogout }) {
                   <button key={n} className="touch" onClick={() => {
                     if (startingCashInput.includes('.') && startingCashInput.split('.')[1]?.length >= 2) return
                     setStartingCashInput(p => p + String(n))
-                  }} style={{ height:56, borderRadius:12, background:'#f1f5f9', border:'1px solid #e2e8f0', color:'#0f172a', fontSize:20, fontWeight:700, cursor:'pointer', fontFamily:'inherit' }}>{n}</button>
+                  }} style={{ height:56, borderRadius:12, background:'#f5eee4', border:'1px solid #ece1d1', color:'#2b1d14', fontSize:20, fontWeight:700, cursor:'pointer', fontFamily:'inherit' }}>{n}</button>
                 ))}
-                <button className="touch" onClick={() => { if (!startingCashInput.includes('.')) setStartingCashInput(p => p + '.') }} style={{ height:56, borderRadius:12, background:'#f1f5f9', border:'1px solid #e2e8f0', color:'#0f172a', fontSize:20, fontWeight:700, cursor:'pointer', fontFamily:'inherit' }}>.</button>
-                <button className="touch" onClick={() => setStartingCashInput(p => p + '0')} style={{ height:56, borderRadius:12, background:'#f1f5f9', border:'1px solid #e2e8f0', color:'#0f172a', fontSize:20, fontWeight:700, cursor:'pointer', fontFamily:'inherit' }}>0</button>
-                <button className="touch" onClick={() => setStartingCashInput(p => p.slice(0,-1))} style={{ height:56, borderRadius:12, background:'#fef2f2', border:'1px solid #fecaca', color:'#ef4444', fontSize:18, fontWeight:700, cursor:'pointer', fontFamily:'inherit' }}>⌫</button>
+                <button className="touch" onClick={() => { if (!startingCashInput.includes('.')) setStartingCashInput(p => p + '.') }} style={{ height:56, borderRadius:12, background:'#f5eee4', border:'1px solid #ece1d1', color:'#2b1d14', fontSize:20, fontWeight:700, cursor:'pointer', fontFamily:'inherit' }}>.</button>
+                <button className="touch" onClick={() => setStartingCashInput(p => p + '0')} style={{ height:56, borderRadius:12, background:'#f5eee4', border:'1px solid #ece1d1', color:'#2b1d14', fontSize:20, fontWeight:700, cursor:'pointer', fontFamily:'inherit' }}>0</button>
+                <button className="touch" onClick={() => setStartingCashInput(p => p.slice(0,-1))} style={{ height:56, borderRadius:12, background:'#fcf1ec', border:'1px solid #f2d0c3', color:'#c2532f', fontSize:18, fontWeight:700, cursor:'pointer', fontFamily:'inherit' }}>⌫</button>
               </div>
             </div>
             <div style={{ display:'flex', gap:8, marginBottom:20 }}>
               {[20, 30, 50, 100].map(amt => (
-                <button key={amt} className="touch" onClick={() => setStartingCashInput(String(amt))} style={{ flex:1, padding:'10px 0', background:'#f8fafc', border:'1px solid #e2e8f0', borderRadius:10, color:'#475569', fontSize:14, fontWeight:700, cursor:'pointer', fontFamily:'inherit' }}>
+                <button key={amt} className="touch" onClick={() => setStartingCashInput(String(amt))} style={{ flex:1, padding:'10px 0', background:'#fbf7f1', border:'1px solid #ece1d1', borderRadius:10, color:'#5c4a3c', fontSize:14, fontWeight:700, cursor:'pointer', fontFamily:'inherit' }}>
                   €{amt}
                 </button>
               ))}
             </div>
-            <button className="touch" onClick={confirmStartingCash} style={{ width:'100%', padding:'18px', background:'#0f172a', border:'none', borderRadius:16, color:'#fff', fontSize:16, fontWeight:800, cursor:'pointer', fontFamily:'inherit', boxShadow:'0 4px 14px rgba(15,23,42,0.3)' }}>
+            <button className="touch" onClick={confirmStartingCash} style={{ width:'100%', padding:'18px', background:'#2b1d14', border:'none', borderRadius:16, color:'#fff', fontSize:16, fontWeight:800, cursor:'pointer', fontFamily:'inherit', boxShadow:'0 4px 14px rgba(43,29,20,0.3)' }}>
               {startingCashInput && Number(startingCashInput) > 0
                 ? `Fillo me €${Number(startingCashInput).toFixed(2)} në Kuletë`
                 : 'Fillo Pa Para në Kuletë'
@@ -981,17 +1005,17 @@ export default function WaiterScreen({ user, onLogout }) {
       {showReopen && (
         <div style={{ position:'fixed', inset:0, background:'rgba(0,0,0,0.7)', backdropFilter:'blur(10px)', display:'flex', alignItems:'center', justifyContent:'center', zIndex:120, padding:24 }}>
           <div style={{ background:'#fff', width:'100%', maxWidth:340, borderRadius:20, padding:24, boxShadow:'0 40px 80px rgba(0,0,0,0.4)' }}>
-            <div style={{ fontSize:17, fontWeight:800, color:'#0f172a', marginBottom:6 }}>Rihap ditën</div>
-            <div style={{ fontSize:13, color:'#64748b', marginBottom:16 }}>Shkruaj PIN-in e administratorit për të vazhduar punën sot.</div>
+            <div style={{ fontSize:17, fontWeight:800, color:'#2b1d14', marginBottom:6 }}>Rihap ditën</div>
+            <div style={{ fontSize:13, color:'#7a6553', marginBottom:16 }}>Shkruaj PIN-in e administratorit për të vazhduar punën sot.</div>
             <input type="password" inputMode="numeric" autoFocus value={reopenPin}
               onChange={e => setReopenPin(e.target.value.replace(/\D/g, ''))}
               onKeyDown={e => { if (e.key === 'Enter' && reopenPin) handleReopenDay() }}
               placeholder="PIN"
-              style={{ width:'100%', padding:'14px 16px', border:'1px solid #e2e8f0', borderRadius:12, fontSize:22, letterSpacing:'0.3em', textAlign:'center', outline:'none', boxSizing:'border-box', fontFamily:'inherit' }} />
-            {reopenError && <div style={{ marginTop:10, fontSize:12, fontWeight:600, color:'#dc2626' }}>{reopenError}</div>}
+              style={{ width:'100%', padding:'14px 16px', border:'1px solid #ece1d1', borderRadius:12, fontSize:22, letterSpacing:'0.3em', textAlign:'center', outline:'none', boxSizing:'border-box', fontFamily:'inherit' }} />
+            {reopenError && <div style={{ marginTop:10, fontSize:12, fontWeight:600, color:'#a9442a' }}>{reopenError}</div>}
             <div style={{ display:'flex', gap:8, marginTop:18 }}>
-              <button className="touch" onClick={() => setShowReopen(false)} style={{ flex:1, padding:'14px', background:'#f1f5f9', border:'none', borderRadius:12, color:'#64748b', fontSize:13, fontWeight:800, textTransform:'uppercase', cursor:'pointer', fontFamily:'inherit' }}>Anulo</button>
-              <button className="touch" onClick={handleReopenDay} disabled={!reopenPin} style={{ flex:1, padding:'14px', background:reopenPin?'#2563eb':'#93c5fd', border:'none', borderRadius:12, color:'#fff', fontSize:13, fontWeight:800, textTransform:'uppercase', cursor:reopenPin?'pointer':'not-allowed', fontFamily:'inherit' }}>Rihap</button>
+              <button className="touch" onClick={() => setShowReopen(false)} style={{ flex:1, padding:'14px', background:'#f5eee4', border:'none', borderRadius:12, color:'#7a6553', fontSize:13, fontWeight:800, textTransform:'uppercase', cursor:'pointer', fontFamily:'inherit' }}>Anulo</button>
+              <button className="touch" onClick={handleReopenDay} disabled={!reopenPin} style={{ flex:1, padding:'14px', background:reopenPin?'#9a5b2a':'#e0bf97', border:'none', borderRadius:12, color:'#fff', fontSize:13, fontWeight:800, textTransform:'uppercase', cursor:reopenPin?'pointer':'not-allowed', fontFamily:'inherit' }}>Rihap</button>
             </div>
           </div>
         </div>
@@ -1000,26 +1024,26 @@ export default function WaiterScreen({ user, onLogout }) {
       {/* ── PRINT BILL MODAL (fallback) ── */}
       {showBill && (
         <div style={{ position:'fixed', inset:0, background:'rgba(0,0,0,0.7)', backdropFilter:'blur(10px)', display:'flex', alignItems:'center', justifyContent:'center', zIndex:100, padding:24 }}>
-          <div style={{ background:'#fff', color:'#0f172a', width:'100%', maxWidth:300, borderRadius:20, overflow:'hidden', boxShadow:'0 40px 80px rgba(0,0,0,0.4)' }}>
-            <div style={{ background:'#f8fafc', padding:'14px 20px', borderBottom:'1px solid #e2e8f0', display:'flex', justifyContent:'space-between', alignItems:'center' }}>
-              <div style={{ fontSize:14, fontWeight:800, color:'#0f172a' }}>Faturë — {selectedTable?.name}</div>
-              <span style={{ background:'#f0fdf4', border:'1px solid #bbf7d0', color:'#16a34a', fontSize:10, fontWeight:700, padding:'3px 10px', borderRadius:20, textTransform:'uppercase' }}>Vazhdon</span>
+          <div style={{ background:'#fff', color:'#2b1d14', width:'100%', maxWidth:300, borderRadius:20, overflow:'hidden', boxShadow:'0 40px 80px rgba(0,0,0,0.4)' }}>
+            <div style={{ background:'#fbf7f1', padding:'14px 20px', borderBottom:'1px solid #ece1d1', display:'flex', justifyContent:'space-between', alignItems:'center' }}>
+              <div style={{ fontSize:14, fontWeight:800, color:'#2b1d14' }}>Faturë — {selectedTable?.name}</div>
+              <span style={{ background:'#f0f5ec', border:'1px solid #d3e4cb', color:'#4f7d47', fontSize:10, fontWeight:700, padding:'3px 10px', borderRadius:20, textTransform:'uppercase' }}>Vazhdon</span>
             </div>
             {printError && (
-              <div style={{ margin:'14px 14px 0', padding:'10px 12px', background:'#fef2f2', border:'1px solid #fecaca', borderRadius:10, color:'#dc2626', fontSize:12, fontWeight:600 }}>
+              <div style={{ margin:'14px 14px 0', padding:'10px 12px', background:'#fcf1ec', border:'1px solid #f2d0c3', borderRadius:10, color:'#a9442a', fontSize:12, fontWeight:600 }}>
                 Printimi dështoi: {printError}
               </div>
             )}
             <div style={{ padding:'20px 22px 16px' }}><ReceiptContent /></div>
             <div style={{ padding:'0 14px 10px', display:'flex', gap:8 }}>
-              <button className="touch" onClick={handlePrintBill} style={{ flex:1, padding:'14px', background:'#2563eb', border:'none', borderRadius:14, color:'#fff', fontSize:13, fontWeight:800, textTransform:'uppercase', cursor:'pointer', fontFamily:'inherit' }}>
+              <button className="touch" onClick={handlePrintBill} style={{ flex:1, padding:'14px', background:'#9a5b2a', border:'none', borderRadius:14, color:'#fff', fontSize:13, fontWeight:800, textTransform:'uppercase', cursor:'pointer', fontFamily:'inherit' }}>
                 Printo
               </button>
-              <button className="touch" onClick={() => setShowBill(false)} style={{ flex:1, padding:'14px', background:'#0f172a', border:'none', borderRadius:14, color:'#fff', fontSize:13, fontWeight:800, textTransform:'uppercase', cursor:'pointer', fontFamily:'inherit' }}>
+              <button className="touch" onClick={() => setShowBill(false)} style={{ flex:1, padding:'14px', background:'#2b1d14', border:'none', borderRadius:14, color:'#fff', fontSize:13, fontWeight:800, textTransform:'uppercase', cursor:'pointer', fontFamily:'inherit' }}>
                 Mbyll
               </button>
             </div>
-            <div style={{ padding:'0 14px 16px', textAlign:'center', fontSize:11, color:'#94a3b8' }}>
+            <div style={{ padding:'0 14px 16px', textAlign:'center', fontSize:11, color:'#a8957f' }}>
               Tavolina mbetet e hapur
             </div>
           </div>
@@ -1029,14 +1053,14 @@ export default function WaiterScreen({ user, onLogout }) {
       {/* ── PAY RECEIPT MODAL ── */}
       {showPayReceipt && (
         <div style={{ position:'fixed', inset:0, background:'rgba(0,0,0,0.7)', backdropFilter:'blur(10px)', display:'flex', alignItems:'center', justifyContent:'center', zIndex:100, padding:24 }}>
-          <div style={{ background:'#fff', color:'#0f172a', width:'100%', maxWidth:300, borderRadius:20, overflow:'hidden', boxShadow:'0 40px 80px rgba(0,0,0,0.4)' }}>
-            <div style={{ background:'#f0fdf4', padding:'14px 20px', borderBottom:'1px solid #bbf7d0', display:'flex', justifyContent:'space-between', alignItems:'center' }}>
-              <div style={{ fontSize:14, fontWeight:800, color:'#16a34a' }}>Pagesa u Krye</div>
-              <span style={{ background:'#16a34a', color:'#fff', fontSize:10, fontWeight:700, padding:'3px 10px', borderRadius:20, textTransform:'uppercase' }}>Paguar</span>
+          <div style={{ background:'#fff', color:'#2b1d14', width:'100%', maxWidth:300, borderRadius:20, overflow:'hidden', boxShadow:'0 40px 80px rgba(0,0,0,0.4)' }}>
+            <div style={{ background:'#f0f5ec', padding:'14px 20px', borderBottom:'1px solid #d3e4cb', display:'flex', justifyContent:'space-between', alignItems:'center' }}>
+              <div style={{ fontSize:14, fontWeight:800, color:'#4f7d47' }}>Pagesa u Krye</div>
+              <span style={{ background:'#4f7d47', color:'#fff', fontSize:10, fontWeight:700, padding:'3px 10px', borderRadius:20, textTransform:'uppercase' }}>Paguar</span>
             </div>
             <div style={{ padding:'20px 22px 16px' }}><ReceiptContent /></div>
             <div style={{ padding:'0 14px 16px' }}>
-              <button className="touch" onClick={finishPay} style={{ width:'100%', padding:'18px', background:'#16a34a', border:'none', borderRadius:14, color:'#fff', fontSize:15, fontWeight:800, textTransform:'uppercase', cursor:'pointer', fontFamily:'inherit', boxShadow:'0 4px 14px rgba(22,163,74,0.4)' }}>
+              <button className="touch" onClick={finishPay} style={{ width:'100%', padding:'18px', background:'#4f7d47', border:'none', borderRadius:14, color:'#fff', fontSize:15, fontWeight:800, textTransform:'uppercase', cursor:'pointer', fontFamily:'inherit', boxShadow:'0 4px 14px rgba(79,125,71,0.4)' }}>
                 {t.done||'Done'} →
               </button>
             </div>
@@ -1048,16 +1072,16 @@ export default function WaiterScreen({ user, onLogout }) {
       {showDiscount && (
         <Modal title={t.applyDiscount||'Apply Discount'} onClose={() => setShowDiscount(false)}>
           <div style={{ display:'flex', gap:8, marginBottom:16 }}>
-            <button className="touch" onClick={() => setDiscountType('percent')} style={{ flex:1, padding:'12px', borderRadius:10, border:'none', cursor:'pointer', background:discountType==='percent'?'#0f172a':'#f1f5f9', color:discountType==='percent'?'#fff':'#64748b', fontSize:13, fontWeight:700, fontFamily:'inherit' }}>{t.percent||'% Percent'}</button>
-            <button className="touch" onClick={() => setDiscountType('fixed')}   style={{ flex:1, padding:'12px', borderRadius:10, border:'none', cursor:'pointer', background:discountType==='fixed'?'#0f172a':'#f1f5f9', color:discountType==='fixed'?'#fff':'#64748b', fontSize:13, fontWeight:700, fontFamily:'inherit' }}>{t.fixed||'€ Fixed'}</button>
+            <button className="touch" onClick={() => setDiscountType('percent')} style={{ flex:1, padding:'12px', borderRadius:10, border:'none', cursor:'pointer', background:discountType==='percent'?'#2b1d14':'#f5eee4', color:discountType==='percent'?'#fff':'#7a6553', fontSize:13, fontWeight:700, fontFamily:'inherit' }}>{t.percent||'% Percent'}</button>
+            <button className="touch" onClick={() => setDiscountType('fixed')}   style={{ flex:1, padding:'12px', borderRadius:10, border:'none', cursor:'pointer', background:discountType==='fixed'?'#2b1d14':'#f5eee4', color:discountType==='fixed'?'#fff':'#7a6553', fontSize:13, fontWeight:700, fontFamily:'inherit' }}>{t.fixed||'€ Fixed'}</button>
           </div>
           <NumPad value={discountInput} onChange={setDiscountInput} suffix={discountType==='percent'?'%':'€'} />
           <div style={{ display:'flex', gap:8, marginTop:16 }}>
-            <button className="touch" onClick={() => { setDiscount(Number(discountInput)||0); setShowDiscount(false) }} style={{ flex:1, padding:'14px', background:'#0f172a', border:'none', borderRadius:12, color:'#fff', fontSize:14, fontWeight:800, cursor:'pointer', fontFamily:'inherit' }}>
+            <button className="touch" onClick={() => { setDiscount(Number(discountInput)||0); setShowDiscount(false) }} style={{ flex:1, padding:'14px', background:'#2b1d14', border:'none', borderRadius:12, color:'#fff', fontSize:14, fontWeight:800, cursor:'pointer', fontFamily:'inherit' }}>
               {t.applyDiscount||'Apply'}
             </button>
             {discount > 0 && (
-              <button className="touch" onClick={() => { setDiscount(0); setDiscountInput(''); setShowDiscount(false) }} style={{ padding:'14px 16px', background:'#fef2f2', border:'1px solid #fecaca', borderRadius:12, color:'#ef4444', fontSize:14, fontWeight:800, cursor:'pointer', fontFamily:'inherit' }}>
+              <button className="touch" onClick={() => { setDiscount(0); setDiscountInput(''); setShowDiscount(false) }} style={{ padding:'14px 16px', background:'#fcf1ec', border:'1px solid #f2d0c3', borderRadius:12, color:'#c2532f', fontSize:14, fontWeight:800, cursor:'pointer', fontFamily:'inherit' }}>
                 {t.removeDiscount||'Remove'}
               </button>
             )}
@@ -1069,17 +1093,17 @@ export default function WaiterScreen({ user, onLogout }) {
       {showCash && (
         <Modal title={t.cashCalc||'Cash Calculator'} onClose={() => setShowCash(false)}>
           <div style={{ textAlign:'center', marginBottom:16 }}>
-            <div style={{ fontSize:12, color:'#94a3b8', fontWeight:600, textTransform:'uppercase', letterSpacing:'0.1em', marginBottom:4 }}>{t.orderTotal||'Order Total'}</div>
-            <div style={{ fontSize:32, fontWeight:900, color:'#0f172a' }}>€{total.toFixed(2)}</div>
+            <div style={{ fontSize:12, color:'#a8957f', fontWeight:600, textTransform:'uppercase', letterSpacing:'0.1em', marginBottom:4 }}>{t.orderTotal||'Order Total'}</div>
+            <div className="display" style={{ fontSize:34, fontWeight:600, color:'#2b1d14' }}>€{total.toFixed(2)}</div>
           </div>
-          <div style={{ fontSize:11, color:'#94a3b8', fontWeight:700, textTransform:'uppercase', letterSpacing:'0.1em', marginBottom:8 }}>{t.cashGiven||'Cash Given'}</div>
+          <div style={{ fontSize:11, color:'#a8957f', fontWeight:700, textTransform:'uppercase', letterSpacing:'0.1em', marginBottom:8 }}>{t.cashGiven||'Cash Given'}</div>
           <NumPad value={cashGiven} onChange={setCashGiven} suffix="€" />
           {cashGiven && (
-            <div style={{ marginTop:16, padding:'14px', background:change>=0?'#f0fdf4':'#fef2f2', borderRadius:12, border:`1px solid ${change>=0?'#bbf7d0':'#fecaca'}`, textAlign:'center' }}>
-              <div style={{ fontSize:12, color:change>=0?'#16a34a':'#ef4444', fontWeight:700, textTransform:'uppercase', marginBottom:4 }}>
+            <div style={{ marginTop:16, padding:'14px', background:change>=0?'#f0f5ec':'#fcf1ec', borderRadius:12, border:`1px solid ${change>=0?'#d3e4cb':'#f2d0c3'}`, textAlign:'center' }}>
+              <div style={{ fontSize:12, color:change>=0?'#4f7d47':'#c2532f', fontWeight:700, textTransform:'uppercase', marginBottom:4 }}>
                 {change>=0 ? (t.changeDue||'Change') : (t.notEnough||'Not Enough')}
               </div>
-              <div style={{ fontSize:36, fontWeight:900, color:change>=0?'#16a34a':'#ef4444' }}>€{Math.abs(change).toFixed(2)}</div>
+              <div className="display" style={{ fontSize:36, fontWeight:600, color:change>=0?'#4f7d47':'#c2532f' }}>€{Math.abs(change).toFixed(2)}</div>
             </div>
           )}
         </Modal>
@@ -1089,20 +1113,20 @@ export default function WaiterScreen({ user, onLogout }) {
       {showSplit && (
         <Modal title={t.splitBill||'Split Bill'} onClose={() => setShowSplit(false)}>
           <div style={{ textAlign:'center', marginBottom:20 }}>
-            <div style={{ fontSize:12, color:'#94a3b8', fontWeight:600, textTransform:'uppercase', letterSpacing:'0.1em', marginBottom:4 }}>{t.totalToSplit||'Total'}</div>
-            <div style={{ fontSize:32, fontWeight:900, color:'#0f172a' }}>€{total.toFixed(2)}</div>
+            <div style={{ fontSize:12, color:'#a8957f', fontWeight:600, textTransform:'uppercase', letterSpacing:'0.1em', marginBottom:4 }}>{t.totalToSplit||'Total'}</div>
+            <div className="display" style={{ fontSize:34, fontWeight:600, color:'#2b1d14' }}>€{total.toFixed(2)}</div>
           </div>
-          <div style={{ fontSize:11, color:'#94a3b8', fontWeight:700, textTransform:'uppercase', letterSpacing:'0.1em', marginBottom:12 }}>{t.splitBetween||'Split between'}</div>
+          <div style={{ fontSize:11, color:'#a8957f', fontWeight:700, textTransform:'uppercase', letterSpacing:'0.1em', marginBottom:12 }}>{t.splitBetween||'Split between'}</div>
           <div style={{ display:'grid', gridTemplateColumns:'repeat(4,1fr)', gap:8, marginBottom:20 }}>
             {[1,2,3,4,5,6,8,10].map(n => (
-              <button key={n} className="touch" onClick={() => setSplitCount(n)} style={{ padding:'14px 0', borderRadius:12, border:'none', cursor:'pointer', background:splitCount===n?'#8b5cf6':'#f1f5f9', color:splitCount===n?'#fff':'#64748b', fontSize:16, fontWeight:800, fontFamily:'inherit' }}>{n}</button>
+              <button key={n} className="touch" onClick={() => setSplitCount(n)} style={{ padding:'14px 0', borderRadius:12, border:'none', cursor:'pointer', background:splitCount===n?'#7d5a8c':'#f5eee4', color:splitCount===n?'#fff':'#7a6553', fontSize:16, fontWeight:800, fontFamily:'inherit' }}>{n}</button>
             ))}
           </div>
-          <div style={{ padding:'16px', background:'#fdf4ff', borderRadius:12, border:'1px solid #e9d5ff', textAlign:'center', marginBottom:16 }}>
-            <div style={{ fontSize:12, color:'#8b5cf6', fontWeight:700, textTransform:'uppercase', marginBottom:4 }}>{t.eachPays||'Each pays'}</div>
-            <div style={{ fontSize:36, fontWeight:900, color:'#8b5cf6' }}>€{splitAmount}</div>
+          <div style={{ padding:'16px', background:'#f8f1f8', borderRadius:12, border:'1px solid #e4d4e7', textAlign:'center', marginBottom:16 }}>
+            <div style={{ fontSize:12, color:'#7d5a8c', fontWeight:700, textTransform:'uppercase', marginBottom:4 }}>{t.eachPays||'Each pays'}</div>
+            <div className="display" style={{ fontSize:36, fontWeight:600, color:'#7d5a8c' }}>€{splitAmount}</div>
           </div>
-          <button className="touch" onClick={() => setShowSplit(false)} style={{ width:'100%', padding:'14px', background:'#8b5cf6', border:'none', borderRadius:12, color:'#fff', fontSize:14, fontWeight:800, cursor:'pointer', fontFamily:'inherit' }}>
+          <button className="touch" onClick={() => setShowSplit(false)} style={{ width:'100%', padding:'14px', background:'#7d5a8c', border:'none', borderRadius:12, color:'#fff', fontSize:14, fontWeight:800, cursor:'pointer', fontFamily:'inherit' }}>
             {t.confirmSplit||'Confirm'}
           </button>
         </Modal>
@@ -1111,12 +1135,12 @@ export default function WaiterScreen({ user, onLogout }) {
       {/* ── MERGE MODAL ── */}
       {showMerge && (
         <Modal title={t.mergeTables||'Merge Tables'} onClose={() => setShowMerge(false)}>
-          <div style={{ fontSize:13, color:'#64748b', marginBottom:16 }}>{t.mergeDesc||'Orders will be combined.'}</div>
+          <div style={{ fontSize:13, color:'#7a6553', marginBottom:16 }}>{t.mergeDesc||'Orders will be combined.'}</div>
           <div style={{ display:'grid', gridTemplateColumns:'repeat(3,1fr)', gap:8 }}>
             {tables.filter(tb => tb.id !== selectedTable?.id).map(tbl => {
               const info = tableInfo[String(tbl.id)]
               return (
-                <button key={tbl.id} className="touch" onClick={() => mergeTable(tbl)} style={{ padding:'14px 8px', borderRadius:12, border:'none', cursor:'pointer', background:info?'#dc2626':'#16a34a', color:'#fff', fontSize:13, fontWeight:700, fontFamily:'inherit', display:'flex', flexDirection:'column', gap:4 }}>
+                <button key={tbl.id} className="touch" onClick={() => mergeTable(tbl)} style={{ padding:'14px 8px', borderRadius:12, border:'none', cursor:'pointer', background:info?'#a9442a':'#4f7d47', color:'#fff', fontSize:13, fontWeight:700, fontFamily:'inherit', display:'flex', flexDirection:'column', gap:4 }}>
                   <div>{tbl.name}</div>
                   {info && <div style={{ fontSize:10, opacity:0.8 }}>€{Number(info.total).toFixed(2)}</div>}
                 </button>
@@ -1129,14 +1153,14 @@ export default function WaiterScreen({ user, onLogout }) {
       {/* ── NOTE MODAL ── */}
       {showNote && (
         <Modal title={t.addNote||'Add Note'} onClose={() => setShowNote(null)}>
-          <div style={{ fontSize:13, color:'#64748b', marginBottom:12 }}>{t.addNoteTip||'Add a note for this item'}</div>
-          <textarea value={noteText} onChange={e => setNoteText(e.target.value)} placeholder={t.notePlaceholder||'e.g. No sugar...'} rows={3} style={{ width:'100%', padding:'12px 14px', background:'#f8fafc', border:'1px solid #e2e8f0', borderRadius:12, color:'#0f172a', fontSize:14, fontFamily:'inherit', resize:'none', outline:'none', boxSizing:'border-box' }} />
+          <div style={{ fontSize:13, color:'#7a6553', marginBottom:12 }}>{t.addNoteTip||'Add a note for this item'}</div>
+          <textarea value={noteText} onChange={e => setNoteText(e.target.value)} placeholder={t.notePlaceholder||'e.g. No sugar...'} rows={3} style={{ width:'100%', padding:'12px 14px', background:'#fbf7f1', border:'1px solid #ece1d1', borderRadius:12, color:'#2b1d14', fontSize:14, fontFamily:'inherit', resize:'none', outline:'none', boxSizing:'border-box' }} />
           <div style={{ display:'flex', gap:8, marginTop:14 }}>
-            <button className="touch" onClick={() => { setItemNote(showNote, noteText); setShowNote(null) }} style={{ flex:1, padding:'14px', background:'#0f172a', border:'none', borderRadius:12, color:'#fff', fontSize:14, fontWeight:800, cursor:'pointer', fontFamily:'inherit' }}>
+            <button className="touch" onClick={() => { setItemNote(showNote, noteText); setShowNote(null) }} style={{ flex:1, padding:'14px', background:'#2b1d14', border:'none', borderRadius:12, color:'#fff', fontSize:14, fontWeight:800, cursor:'pointer', fontFamily:'inherit' }}>
               {t.saveNote||'Save'}
             </button>
             {noteText && (
-              <button className="touch" onClick={() => { setItemNote(showNote,''); setNoteText(''); setShowNote(null) }} style={{ padding:'14px 16px', background:'#fef2f2', border:'1px solid #fecaca', borderRadius:12, color:'#ef4444', fontSize:14, fontWeight:800, cursor:'pointer', fontFamily:'inherit' }}>
+              <button className="touch" onClick={() => { setItemNote(showNote,''); setNoteText(''); setShowNote(null) }} style={{ padding:'14px 16px', background:'#fcf1ec', border:'1px solid #f2d0c3', borderRadius:12, color:'#c2532f', fontSize:14, fontWeight:800, cursor:'pointer', fontFamily:'inherit' }}>
                 {t.clearAll||'Clear'}
               </button>
             )}
@@ -1148,16 +1172,16 @@ export default function WaiterScreen({ user, onLogout }) {
       {showVariants && (
         <Modal title={`${t.chooseVariant||'Choose'} — ${showVariants.name}`} onClose={() => setShowVariants(null)}>
           <div style={{ display:'flex', flexDirection:'column', gap:8 }}>
-            <button className="touch" onClick={() => addProduct(showVariants)} style={{ padding:'16px', background:'#f1f5f9', border:'1px solid #e2e8f0', borderRadius:12, cursor:'pointer', display:'flex', justifyContent:'space-between', alignItems:'center', fontFamily:'inherit' }}>
-              <span style={{ fontSize:14, fontWeight:700, color:'#0f172a' }}>{t.standard||'Standard'}</span>
-              <span style={{ fontSize:14, fontWeight:700, color:'#2563eb' }}>€{Number(showVariants.price).toFixed(2)}</span>
+            <button className="touch" onClick={() => addProduct(showVariants)} style={{ padding:'16px', background:'#f5eee4', border:'1px solid #ece1d1', borderRadius:12, cursor:'pointer', display:'flex', justifyContent:'space-between', alignItems:'center', fontFamily:'inherit' }}>
+              <span style={{ fontSize:14, fontWeight:700, color:'#2b1d14' }}>{t.standard||'Standard'}</span>
+              <span style={{ fontSize:14, fontWeight:700, color:'#9a5b2a' }}>€{Number(showVariants.price).toFixed(2)}</span>
             </button>
             {variants.map(v => (
-              <button key={v.id} className="touch" onClick={() => addProduct(showVariants, v)} style={{ padding:'16px', background:'#f1f5f9', border:'1px solid #e2e8f0', borderRadius:12, cursor:'pointer', display:'flex', justifyContent:'space-between', alignItems:'center', fontFamily:'inherit' }}>
-                <span style={{ fontSize:14, fontWeight:700, color:'#0f172a' }}>{v.name}</span>
-                <span style={{ fontSize:14, fontWeight:700, color:'#2563eb' }}>
+              <button key={v.id} className="touch" onClick={() => addProduct(showVariants, v)} style={{ padding:'16px', background:'#f5eee4', border:'1px solid #ece1d1', borderRadius:12, cursor:'pointer', display:'flex', justifyContent:'space-between', alignItems:'center', fontFamily:'inherit' }}>
+                <span style={{ fontSize:14, fontWeight:700, color:'#2b1d14' }}>{v.name}</span>
+                <span style={{ fontSize:14, fontWeight:700, color:'#9a5b2a' }}>
                   €{(Number(showVariants.price)+Number(v.price_diff)).toFixed(2)}
-                  {v.price_diff > 0 && <span style={{ fontSize:11, color:'#94a3b8', marginLeft:4 }}>+€{Number(v.price_diff).toFixed(2)}</span>}
+                  {v.price_diff > 0 && <span style={{ fontSize:11, color:'#a8957f', marginLeft:4 }}>+€{Number(v.price_diff).toFixed(2)}</span>}
                 </span>
               </button>
             ))}
@@ -1169,38 +1193,38 @@ export default function WaiterScreen({ user, onLogout }) {
       {showCloseDay && (
         <div style={{ position:'fixed', inset:0, background:'rgba(0,0,0,0.7)', backdropFilter:'blur(10px)', display:'flex', alignItems:'center', justifyContent:'center', zIndex:200, padding:24 }}>
           <div style={{ background:'#fff', borderRadius:20, padding:'28px 26px', width:'100%', maxWidth:420, boxShadow:'0 40px 80px rgba(0,0,0,0.4)' }}>
-            <div style={{ fontSize:20, fontWeight:800, color:'#0f172a', marginBottom:8 }}>Mbyll Turnin</div>
-            <div style={{ fontSize:14, color:'#64748b', marginBottom:24, lineHeight:1.7 }}>
+            <div style={{ fontSize:20, fontWeight:800, color:'#2b1d14', marginBottom:8 }}>Mbyll Turnin</div>
+            <div style={{ fontSize:14, color:'#7a6553', marginBottom:24, lineHeight:1.7 }}>
               Pasi të mbyllësh turnin:<br/>
-              <span style={{ color:'#16a34a' }}>•</span> Raporti i ditës ruhet<br/>
-              <span style={{ color:'#16a34a' }}>•</span> Llogaritet kuleta finale<br/>
-              <span style={{ color:'#f97316' }}>•</span> Nuk mund të hapësh tavolina të reja<br/>
-              <span style={{ color:'#f97316' }}>•</span> Mund të paguash tavolinat ekzistuese
+              <span style={{ color:'#4f7d47' }}>•</span> Raporti i ditës ruhet<br/>
+              <span style={{ color:'#4f7d47' }}>•</span> Llogaritet kuleta finale<br/>
+              <span style={{ color:'#c97a2c' }}>•</span> Nuk mund të hapësh tavolina të reja<br/>
+              <span style={{ color:'#c97a2c' }}>•</span> Mund të paguash tavolinat ekzistuese
             </div>
-            <div style={{ background:'#f8fafc', borderRadius:14, padding:'16px', marginBottom:20, border:'1px solid #e2e8f0' }}>
-              <div style={{ fontSize:12, color:'#94a3b8', fontWeight:700, textTransform:'uppercase', letterSpacing:'0.08em', marginBottom:12 }}>
+            <div style={{ background:'#fbf7f1', borderRadius:14, padding:'16px', marginBottom:20, border:'1px solid #ece1d1' }}>
+              <div style={{ fontSize:12, color:'#a8957f', fontWeight:700, textTransform:'uppercase', letterSpacing:'0.08em', marginBottom:12 }}>
                 Gjendja Aktuale e Kuletës
               </div>
               <div style={{ display:'flex', flexDirection:'column', gap:8 }}>
                 <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center' }}>
-                  <span style={{ fontSize:14, color:'#64748b' }}>Fond Fillestar</span>
-                  <span style={{ fontSize:16, fontWeight:700, color:'#64748b' }}>€{wallet.starting_cash.toFixed(2)}</span>
+                  <span style={{ fontSize:14, color:'#7a6553' }}>Fond Fillestar</span>
+                  <span style={{ fontSize:16, fontWeight:700, color:'#7a6553' }}>€{wallet.starting_cash.toFixed(2)}</span>
                 </div>
                 <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center' }}>
-                  <span style={{ fontSize:14, color:'#16a34a' }}>+ Shitje Cash</span>
-                  <span style={{ fontSize:16, fontWeight:700, color:'#16a34a' }}>€{wallet.cash_collected.toFixed(2)}</span>
+                  <span style={{ fontSize:14, color:'#4f7d47' }}>+ Shitje Cash</span>
+                  <span style={{ fontSize:16, fontWeight:700, color:'#4f7d47' }}>€{wallet.cash_collected.toFixed(2)}</span>
                 </div>
-                <div style={{ borderTop:'1px solid #e2e8f0', paddingTop:8, display:'flex', justifyContent:'space-between', alignItems:'center' }}>
-                  <span style={{ fontSize:14, fontWeight:700, color:'#0f172a' }}>= Kuleta Aktuale</span>
-                  <span style={{ fontSize:20, fontWeight:900, color:'#0f172a' }}>€{wallet.current_wallet.toFixed(2)}</span>
+                <div style={{ borderTop:'1px solid #ece1d1', paddingTop:8, display:'flex', justifyContent:'space-between', alignItems:'center' }}>
+                  <span style={{ fontSize:14, fontWeight:700, color:'#2b1d14' }}>= Kuleta Aktuale</span>
+                  <span className="display" style={{ fontSize:21, fontWeight:600, color:'#2b1d14' }}>€{wallet.current_wallet.toFixed(2)}</span>
                 </div>
               </div>
             </div>
             <div style={{ display:'flex', gap:10 }}>
-              <button className="touch" onClick={handleCloseDay} style={{ flex:1, padding:'16px', background:'#0f172a', border:'none', borderRadius:14, color:'#fff', fontSize:15, fontWeight:800, cursor:'pointer', fontFamily:'inherit' }}>
+              <button className="touch" onClick={handleCloseDay} style={{ flex:1, padding:'16px', background:'#2b1d14', border:'none', borderRadius:14, color:'#fff', fontSize:15, fontWeight:800, cursor:'pointer', fontFamily:'inherit' }}>
                 Po, Mbyll Turnin
               </button>
-              <button className="touch" onClick={() => setShowCloseDay(false)} style={{ flex:1, padding:'16px', background:'#f1f5f9', border:'1px solid #e2e8f0', borderRadius:14, color:'#64748b', fontSize:15, fontWeight:800, cursor:'pointer', fontFamily:'inherit' }}>
+              <button className="touch" onClick={() => setShowCloseDay(false)} style={{ flex:1, padding:'16px', background:'#f5eee4', border:'1px solid #ece1d1', borderRadius:14, color:'#7a6553', fontSize:15, fontWeight:800, cursor:'pointer', fontFamily:'inherit' }}>
                 Anulo
               </button>
             </div>
@@ -1213,44 +1237,44 @@ export default function WaiterScreen({ user, onLogout }) {
         <div style={{ position:'fixed', inset:0, background:'rgba(0,0,0,0.7)', backdropFilter:'blur(10px)', display:'flex', alignItems:'center', justifyContent:'center', zIndex:200, padding:24 }}>
           <div style={{ background:'#fff', borderRadius:20, padding:'28px 26px', width:'100%', maxWidth:420, boxShadow:'0 40px 80px rgba(0,0,0,0.4)' }}>
             <div style={{ textAlign:'center', marginBottom:24 }}>
-              <div style={{ width:64, height:64, borderRadius:'50%', background:'#f0fdf4', border:'2px solid #bbf7d0', display:'flex', alignItems:'center', justifyContent:'center', margin:'0 auto 16px', fontSize:28 }}>✓</div>
-              <div style={{ fontSize:20, fontWeight:800, color:'#0f172a', marginBottom:4 }}>Turni u Mbyll!</div>
-              <div style={{ fontSize:13, color:'#94a3b8' }}>
+              <div style={{ width:64, height:64, borderRadius:'50%', background:'#f0f5ec', border:'2px solid #d3e4cb', display:'flex', alignItems:'center', justifyContent:'center', margin:'0 auto 16px', fontSize:28 }}>✓</div>
+              <div style={{ fontSize:20, fontWeight:800, color:'#2b1d14', marginBottom:4 }}>Turni u Mbyll!</div>
+              <div style={{ fontSize:13, color:'#a8957f' }}>
                 {new Date().toLocaleDateString([],{weekday:'long',day:'numeric',month:'long'})}
               </div>
             </div>
             <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:10, marginBottom:16 }}>
-              <div style={{ background:'#eff6ff', borderRadius:12, padding:'14px 16px', border:'1px solid #bfdbfe' }}>
-                <div style={{ fontSize:10, color:'#2563eb', fontWeight:700, textTransform:'uppercase', letterSpacing:'0.08em', marginBottom:6 }}>Porosi</div>
-                <div style={{ fontSize:22, fontWeight:900, color:'#2563eb' }}>{closeDayStats.total_orders||0}</div>
+              <div style={{ background:'#fbf3e8', borderRadius:12, padding:'14px 16px', border:'1px solid #ecd5b8' }}>
+                <div style={{ fontSize:10, color:'#9a5b2a', fontWeight:700, textTransform:'uppercase', letterSpacing:'0.08em', marginBottom:6 }}>Porosi</div>
+                <div className="display" style={{ fontSize:23, fontWeight:600, color:'#9a5b2a' }}>{closeDayStats.total_orders||0}</div>
               </div>
-              <div style={{ background:'#fef2f2', borderRadius:12, padding:'14px 16px', border:'1px solid #fecaca' }}>
-                <div style={{ fontSize:10, color:'#ef4444', fontWeight:700, textTransform:'uppercase', letterSpacing:'0.08em', marginBottom:6 }}>Zbritje</div>
-                <div style={{ fontSize:22, fontWeight:900, color:'#ef4444' }}>€{Number(closeDayStats.total_discounts||0).toFixed(2)}</div>
+              <div style={{ background:'#fcf1ec', borderRadius:12, padding:'14px 16px', border:'1px solid #f2d0c3' }}>
+                <div style={{ fontSize:10, color:'#c2532f', fontWeight:700, textTransform:'uppercase', letterSpacing:'0.08em', marginBottom:6 }}>Zbritje</div>
+                <div className="display" style={{ fontSize:23, fontWeight:600, color:'#c2532f' }}>€{Number(closeDayStats.total_discounts||0).toFixed(2)}</div>
               </div>
             </div>
-            <div style={{ background:'#0f172a', borderRadius:14, padding:'18px 20px', marginBottom:12 }}>
+            <div style={{ background:'#2b1d14', borderRadius:14, padding:'18px 20px', marginBottom:12 }}>
               <div style={{ display:'flex', flexDirection:'column', gap:10 }}>
                 <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center' }}>
-                  <span style={{ fontSize:13, color:'#94a3b8' }}>Fond Fillestar</span>
-                  <span style={{ fontSize:16, fontWeight:700, color:'#94a3b8' }}>€{Number(closeDayStats.starting_cash||0).toFixed(2)}</span>
+                  <span style={{ fontSize:13, color:'#a8957f' }}>Fond Fillestar</span>
+                  <span style={{ fontSize:16, fontWeight:700, color:'#a8957f' }}>€{Number(closeDayStats.starting_cash||0).toFixed(2)}</span>
                 </div>
                 <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center' }}>
-                  <span style={{ fontSize:13, color:'#22c55e' }}>Shitje Cash (Të Ardhura − Zbritje)</span>
-                  <span style={{ fontSize:16, fontWeight:700, color:'#22c55e' }}>
+                  <span style={{ fontSize:13, color:'#68995d' }}>Shitje Cash (Të Ardhura − Zbritje)</span>
+                  <span style={{ fontSize:16, fontWeight:700, color:'#68995d' }}>
                     +€{Math.max(0, Number(closeDayStats.total_revenue||0)).toFixed(2)}
                   </span>
                 </div>
-                <div style={{ borderTop:'1px solid #334155', paddingTop:10, display:'flex', justifyContent:'space-between', alignItems:'center' }}>
+                <div style={{ borderTop:'1px solid #4a3a2e', paddingTop:10, display:'flex', justifyContent:'space-between', alignItems:'center' }}>
                   <span style={{ fontSize:14, fontWeight:700, color:'#fff' }}>Kuleta Aktuale</span>
-                  <span style={{ fontSize:28, fontWeight:900, color:'#22c55e', letterSpacing:'-1px' }}>
+                  <span className="display" style={{ fontSize:29, fontWeight:600, color:'#68995d' }}>
                     €{(closeDayStats.current_wallet ?? (Number(closeDayStats.starting_cash||0)+Math.max(0,Number(closeDayStats.total_revenue||0)))).toFixed(2)}
                   </span>
                 </div>
               </div>
             </div>
-            <div style={{ background:'#fffbeb', border:'1px solid #fde68a', borderRadius:12, padding:'12px 16px', marginBottom:20, textAlign:'center' }}>
-              <span style={{ fontSize:13, color:'#92400e' }}>
+            <div style={{ background:'#fdf8ec', border:'1px solid #f0dca8', borderRadius:12, padding:'12px 16px', marginBottom:20, textAlign:'center' }}>
+              <span style={{ fontSize:13, color:'#7a4f12' }}>
                 💰 Numëro kuletën dhe verifiko me administratorin
               </span>
             </div>
@@ -1264,7 +1288,7 @@ export default function WaiterScreen({ user, onLogout }) {
                 total_discounts: closeDayStats.total_discounts,
               }))
               backToTables()
-            }} style={{ width:'100%', padding:'16px', background:'#16a34a', border:'none', borderRadius:14, color:'#fff', fontSize:15, fontWeight:800, cursor:'pointer', fontFamily:'inherit', boxShadow:'0 4px 14px rgba(22,163,74,0.35)' }}>
+            }} style={{ width:'100%', padding:'16px', background:'#4f7d47', border:'none', borderRadius:14, color:'#fff', fontSize:15, fontWeight:800, cursor:'pointer', fontFamily:'inherit', boxShadow:'0 4px 14px rgba(79,125,71,0.35)' }}>
               Kuptova — Vazhdo
             </button>
           </div>
@@ -1279,8 +1303,8 @@ function Modal({ title, onClose, children }) {
     <div style={{ position:'fixed', inset:0, background:'rgba(0,0,0,0.6)', backdropFilter:'blur(8px)', display:'flex', alignItems:'center', justifyContent:'center', zIndex:200, padding:24 }}>
       <div style={{ background:'#fff', borderRadius:20, padding:'24px 22px', width:'100%', maxWidth:380, boxShadow:'0 32px 64px rgba(0,0,0,0.3)' }}>
         <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:18 }}>
-          <div style={{ fontSize:17, fontWeight:800, color:'#0f172a' }}>{title}</div>
-          <button className="touch" onClick={onClose} style={{ width:32, height:32, borderRadius:8, background:'#f1f5f9', border:'none', cursor:'pointer', fontSize:16, color:'#64748b', display:'flex', alignItems:'center', justifyContent:'center' }}>×</button>
+          <div style={{ fontSize:17, fontWeight:800, color:'#2b1d14' }}>{title}</div>
+          <button className="touch" onClick={onClose} style={{ width:32, height:32, borderRadius:8, background:'#f5eee4', border:'none', cursor:'pointer', fontSize:16, color:'#7a6553', display:'flex', alignItems:'center', justifyContent:'center' }}>×</button>
         </div>
         {children}
       </div>
@@ -1296,16 +1320,16 @@ function NumPad({ value, onChange, suffix='' }) {
   }
   return (
     <div>
-      <div style={{ padding:'14px', background:'#f8fafc', border:'1px solid #e2e8f0', borderRadius:12, textAlign:'right', fontSize:28, fontWeight:800, color:'#0f172a', marginBottom:12, minHeight:60, letterSpacing:'-0.5px' }}>
+      <div style={{ padding:'14px', background:'#fbf7f1', border:'1px solid #ece1d1', borderRadius:12, textAlign:'right', fontSize:28, fontWeight:800, color:'#2b1d14', marginBottom:12, minHeight:60, letterSpacing:'-0.5px' }}>
         {value||'0'}{suffix}
       </div>
       <div style={{ display:'grid', gridTemplateColumns:'repeat(3,1fr)', gap:8 }}>
         {[7,8,9,4,5,6,1,2,3].map(n => (
-          <button key={n} className="touch" onClick={() => press(String(n))} style={{ height:54, borderRadius:12, background:'#f1f5f9', border:'1px solid #e2e8f0', color:'#0f172a', fontSize:20, fontWeight:700, cursor:'pointer', fontFamily:'inherit' }}>{n}</button>
+          <button key={n} className="touch" onClick={() => press(String(n))} style={{ height:54, borderRadius:12, background:'#f5eee4', border:'1px solid #ece1d1', color:'#2b1d14', fontSize:20, fontWeight:700, cursor:'pointer', fontFamily:'inherit' }}>{n}</button>
         ))}
-        <button className="touch" onClick={() => press('.')} style={{ height:54, borderRadius:12, background:'#f1f5f9', border:'1px solid #e2e8f0', color:'#0f172a', fontSize:20, fontWeight:700, cursor:'pointer', fontFamily:'inherit' }}>.</button>
-        <button className="touch" onClick={() => press('0')} style={{ height:54, borderRadius:12, background:'#f1f5f9', border:'1px solid #e2e8f0', color:'#0f172a', fontSize:20, fontWeight:700, cursor:'pointer', fontFamily:'inherit' }}>0</button>
-        <button className="touch" onClick={() => press('C')} style={{ height:54, borderRadius:12, background:'#fef2f2', border:'1px solid #fecaca', color:'#ef4444', fontSize:16, fontWeight:700, cursor:'pointer', fontFamily:'inherit' }}>C</button>
+        <button className="touch" onClick={() => press('.')} style={{ height:54, borderRadius:12, background:'#f5eee4', border:'1px solid #ece1d1', color:'#2b1d14', fontSize:20, fontWeight:700, cursor:'pointer', fontFamily:'inherit' }}>.</button>
+        <button className="touch" onClick={() => press('0')} style={{ height:54, borderRadius:12, background:'#f5eee4', border:'1px solid #ece1d1', color:'#2b1d14', fontSize:20, fontWeight:700, cursor:'pointer', fontFamily:'inherit' }}>0</button>
+        <button className="touch" onClick={() => press('C')} style={{ height:54, borderRadius:12, background:'#fcf1ec', border:'1px solid #f2d0c3', color:'#c2532f', fontSize:16, fontWeight:700, cursor:'pointer', fontFamily:'inherit' }}>C</button>
       </div>
     </div>
   )

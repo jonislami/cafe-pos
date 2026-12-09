@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { AVATAR_COLORS, avatarColor } from '../theme'
 import { useLang } from '../lang/LangContext'
 import { getMode } from '../platform'
 import { hasBluetooth, getBtConfig, saveBtConfig, listPairedPrinters, printBluetooth, TEST_RECEIPT } from '../platform/bluetooth'
@@ -12,7 +13,6 @@ const todayStr    = () => new Date().toISOString().split('T')[0]
 const weekAgoStr  = () => { const d=new Date(); d.setDate(d.getDate()-7);  return d.toISOString().split('T')[0] }
 const monthAgoStr = () => { const d=new Date(); d.setDate(d.getDate()-30); return d.toISOString().split('T')[0] }
 
-const AVATAR_COLORS = ['#2563eb','#16a34a','#f97316','#8b5cf6','#ef4444','#06b6d4','#f59e0b','#ec4899']
 
 export default function AdminScreen({ user, onLogout }) {
   const t = useLang()
@@ -41,40 +41,40 @@ export default function AdminScreen({ user, onLogout }) {
   const initials = user.name.split(' ').map(n=>n[0]).join('').slice(0,2).toUpperCase()
 
   return (
-    <div style={{ display:'flex', flexDirection:'column', height:'var(--app-h, 100vh)', overflow:'hidden', fontFamily:'"Inter",system-ui,sans-serif', background:'#f8fafc' }}>
+    <div style={{ display:'flex', flexDirection:'column', height:'var(--app-h, 100vh)', overflow:'hidden', fontFamily:'var(--font-ui)', background:'#fbf7f1' }}>
       <style>{`
         * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
         .touch { transition:all .12s; user-select:none; }
         .touch:active { transform:scale(0.96) !important; opacity:0.85; }
         input, select, textarea { font-family:inherit; }
         ::-webkit-scrollbar { width:4px; }
-        ::-webkit-scrollbar-thumb { background:#e2e8f0; border-radius:4px; }
+        ::-webkit-scrollbar-thumb { background:#ece1d1; border-radius:4px; }
       `}</style>
 
       {/* Top bar */}
-      <div style={{ background:'#fff', borderBottom:'1px solid #e2e8f0', flexShrink:0, zIndex:20 }}>
-        <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', padding:'0 28px', height:56, borderBottom:'1px solid #f1f5f9' }}>
+      <div style={{ background:'#fff', borderBottom:'1px solid #ece1d1', flexShrink:0, zIndex:20 }}>
+        <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', padding:'0 28px', height:56, borderBottom:'1px solid #f5eee4' }}>
           <div style={{ display:'flex', alignItems:'center', gap:12 }}>
-            <div style={{ width:32, height:32, background:'#0f172a', borderRadius:9, display:'flex', alignItems:'center', justifyContent:'center', fontSize:15, fontWeight:900, color:'#fff' }}>C</div>
-            <div style={{ fontSize:15, fontWeight:800, color:'#0f172a', letterSpacing:'-0.3px' }}>CaféPOS</div>
-            <div style={{ width:1, height:20, background:'#e2e8f0', margin:'0 4px' }}/>
-            <div style={{ fontSize:13, color:'#94a3b8', fontWeight:500 }}>{t.adminPanel||'Admin'}</div>
+            <div style={{ width:34, height:34, background:'linear-gradient(135deg,#9a5b2a,#7c4720)', borderRadius:10, display:'flex', alignItems:'center', justifyContent:'center', fontSize:18, fontWeight:600, color:'#fbf7f1', fontFamily:'var(--font-display)' }}>C</div>
+            <div className="display" style={{ fontSize:19, fontWeight:600, color:'#2b1d14' }}>CaféPOS</div>
+            <div style={{ width:1, height:20, background:'#ece1d1', margin:'0 4px' }}/>
+            <div style={{ fontSize:13, color:'#a8957f', fontWeight:500 }}>{t.adminPanel||'Admin'}</div>
           </div>
           <div style={{ display:'flex', alignItems:'center', gap:12 }}>
             {lowStock.length > 0 && (
-              <button className="touch" onClick={() => setTab('Stock')} style={{ background:'#fef2f2', border:'1px solid #fecaca', borderRadius:8, color:'#ef4444', cursor:'pointer', padding:'6px 14px', fontSize:12, fontWeight:700, fontFamily:'inherit', display:'flex', alignItems:'center', gap:6 }}>
-                <div style={{ width:6, height:6, borderRadius:'50%', background:'#ef4444' }}/>
+              <button className="touch" onClick={() => setTab('Stock')} style={{ background:'#fcf1ec', border:'1px solid #f2d0c3', borderRadius:8, color:'#c2532f', cursor:'pointer', padding:'6px 14px', fontSize:12, fontWeight:700, fontFamily:'inherit', display:'flex', alignItems:'center', gap:6 }}>
+                <div style={{ width:6, height:6, borderRadius:'50%', background:'#c2532f' }}/>
                 {lowStock.length} {t.lowStock||'Low Stock'}
               </button>
             )}
-            <div style={{ fontSize:13, color:'#94a3b8', fontWeight:500 }}>
+            <div style={{ fontSize:13, color:'#a8957f', fontWeight:500 }}>
               {new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}
             </div>
-            <div style={{ display:'flex', alignItems:'center', gap:8, padding:'6px 12px', background:'#f8fafc', borderRadius:10, border:'1px solid #e2e8f0' }}>
-              <div style={{ width:28, height:28, borderRadius:8, background:user.avatar_color||'#2563eb', display:'flex', alignItems:'center', justifyContent:'center', fontSize:11, fontWeight:800, color:'#fff' }}>{initials}</div>
-              <span style={{ fontSize:13, fontWeight:600, color:'#0f172a' }}>{user.name.split(' ')[0]}</span>
+            <div style={{ display:'flex', alignItems:'center', gap:8, padding:'6px 12px', background:'#fbf7f1', borderRadius:10, border:'1px solid #ece1d1' }}>
+              <div style={{ width:28, height:28, borderRadius:8, background:avatarColor(user.avatar_color), display:'flex', alignItems:'center', justifyContent:'center', fontSize:11, fontWeight:800, color:'#fff' }}>{initials}</div>
+              <span style={{ fontSize:13, fontWeight:600, color:'#2b1d14' }}>{user.name.split(' ')[0]}</span>
             </div>
-            <button className="touch" onClick={onLogout} style={{ padding:'8px 16px', background:'#f8fafc', border:'1px solid #e2e8f0', borderRadius:10, color:'#64748b', cursor:'pointer', fontSize:13, fontWeight:600, fontFamily:'inherit' }}>
+            <button className="touch" onClick={onLogout} style={{ padding:'8px 16px', background:'#fbf7f1', border:'1px solid #ece1d1', borderRadius:10, color:'#7a6553', cursor:'pointer', fontSize:13, fontWeight:600, fontFamily:'inherit' }}>
               {t.signOut||'Sign Out'}
             </button>
           </div>
@@ -82,9 +82,9 @@ export default function AdminScreen({ user, onLogout }) {
 
         <div style={{ display:'flex', alignItems:'center', padding:'0 24px', overflowX:'auto', gap:2 }}>
           {TABS.map(tb => (
-            <button key={tb.id} className="touch" onClick={() => setTab(tb.id)} style={{ padding:'14px 18px', background:'transparent', border:'none', borderBottom:tab===tb.id?'2px solid #0f172a':'2px solid transparent', cursor:'pointer', fontSize:13, fontWeight:tab===tb.id?700:500, color:tab===tb.id?'#0f172a':'#64748b', fontFamily:'inherit', whiteSpace:'nowrap', display:'flex', alignItems:'center', gap:7, transition:'all .15s', marginBottom:'-1px' }}>
+            <button key={tb.id} className="touch" onClick={() => setTab(tb.id)} style={{ padding:'14px 18px', background:'transparent', border:'none', borderBottom:tab===tb.id?'2px solid #9a5b2a':'2px solid transparent', cursor:'pointer', fontSize:13, fontWeight:tab===tb.id?700:500, color:tab===tb.id?'#2b1d14':'#7a6553', fontFamily:'inherit', whiteSpace:'nowrap', display:'flex', alignItems:'center', gap:7, transition:'all .15s', marginBottom:'-1px' }}>
               {tb.label}
-              {tb.badge ? <span style={{ background:'#ef4444', color:'#fff', fontSize:10, fontWeight:800, padding:'1px 6px', borderRadius:20, minWidth:18, textAlign:'center' }}>{tb.badge}</span> : null}
+              {tb.badge ? <span style={{ background:'#c2532f', color:'#fff', fontSize:10, fontWeight:800, padding:'1px 6px', borderRadius:20, minWidth:18, textAlign:'center' }}>{tb.badge}</span> : null}
             </button>
           ))}
         </div>
@@ -108,28 +108,28 @@ export default function AdminScreen({ user, onLogout }) {
 
 // ── Shared ────────────────────────────────────────────────────────
 
-const card = { background:'#fff', border:'1px solid #e2e8f0', borderRadius:16 }
+const card = { background:'#fff', border:'1px solid #ece1d1', borderRadius:18, boxShadow:'0 1px 2px rgba(43,29,20,0.04)' }
 
 const inp = {
   width:'100%', padding:'14px 16px',
-  background:'#fff', border:'1px solid #e2e8f0',
-  borderRadius:12, color:'#0f172a', fontSize:15,
+  background:'#fff', border:'1px solid #ece1d1',
+  borderRadius:12, color:'#2b1d14', fontSize:15,
   outline:'none', boxSizing:'border-box', fontFamily:'inherit',
   transition:'border-color .15s'
 }
 
 const lbl = {
-  fontSize:11, fontWeight:700, color:'#94a3b8',
+  fontSize:11, fontWeight:700, color:'#a8957f',
   textTransform:'uppercase', letterSpacing:'0.1em',
   display:'block', marginBottom:8
 }
 
 function Btn({ children, variant='primary', onClick, style={} }) {
   const v = {
-    primary:   { background:'#0f172a', color:'#fff',    border:'none' },
-    secondary: { background:'#fff',    color:'#475569', border:'1px solid #e2e8f0' },
-    danger:    { background:'#fff',    color:'#ef4444', border:'1px solid #fecaca' },
-    success:   { background:'#fff',    color:'#16a34a', border:'1px solid #bbf7d0' },
+    primary:   { background:'#2b1d14', color:'#fff',    border:'none' },
+    secondary: { background:'#fff',    color:'#5c4a3c', border:'1px solid #ece1d1' },
+    danger:    { background:'#fff',    color:'#c2532f', border:'1px solid #f2d0c3' },
+    success:   { background:'#fff',    color:'#4f7d47', border:'1px solid #d3e4cb' },
   }
   return (
     <button className="touch" onClick={onClick} style={{ padding:'13px 22px', borderRadius:12, fontSize:14, fontWeight:600, cursor:'pointer', fontFamily:'inherit', transition:'all .15s', ...v[variant], ...style }}>
@@ -138,14 +138,14 @@ function Btn({ children, variant='primary', onClick, style={} }) {
   )
 }
 
-function TRow({ children }) { return <tr style={{ borderBottom:'1px solid #f8fafc' }}>{children}</tr> }
+function TRow({ children }) { return <tr style={{ borderBottom:'1px solid #fbf7f1' }}>{children}</tr> }
 
 function THead({ cols }) {
   return (
     <thead>
-      <tr style={{ borderBottom:'1px solid #e2e8f0' }}>
+      <tr style={{ borderBottom:'1px solid #ece1d1' }}>
         {cols.map((h,i) => (
-          <th key={i} style={{ padding:'12px 20px', textAlign:'left', fontSize:11, fontWeight:700, color:'#94a3b8', textTransform:'uppercase', letterSpacing:'0.1em', whiteSpace:'nowrap', background:'#f8fafc' }}>{h}</th>
+          <th key={i} style={{ padding:'12px 20px', textAlign:'left', fontSize:11, fontWeight:700, color:'#a8957f', textTransform:'uppercase', letterSpacing:'0.1em', whiteSpace:'nowrap', background:'#fbf7f1' }}>{h}</th>
         ))}
       </tr>
     </thead>
@@ -155,7 +155,7 @@ function THead({ cols }) {
 function SectionHeader({ title, action }) {
   return (
     <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:20 }}>
-      <h2 style={{ margin:0, fontSize:20, fontWeight:800, color:'#0f172a', letterSpacing:'-0.3px' }}>{title}</h2>
+      <h2 className="display" style={{ margin:0, fontSize:28, fontWeight:600, color:'#2b1d14' }}>{title}</h2>
       {action}
     </div>
   )
@@ -163,8 +163,8 @@ function SectionHeader({ title, action }) {
 
 // ── Charts ────────────────────────────────────────────────────────
 
-function BarChart({ data, valueKey='revenue', labelKey='date', color='#0f172a', height=120 }) {
-  if (!data || !data.length) return <div style={{ height, display:'flex', alignItems:'center', justifyContent:'center', color:'#94a3b8', fontSize:14 }}>No data yet</div>
+function BarChart({ data, valueKey='revenue', labelKey='date', color='#2b1d14', height=120 }) {
+  if (!data || !data.length) return <div style={{ height, display:'flex', alignItems:'center', justifyContent:'center', color:'#a8957f', fontSize:14 }}>No data yet</div>
   const max = Math.max(...data.map(d=>Number(d[valueKey])||0), 1)
   return (
     <div style={{ display:'flex', alignItems:'flex-end', gap:3, height, padding:'0 4px' }}>
@@ -173,9 +173,9 @@ function BarChart({ data, valueKey='revenue', labelKey='date', color='#0f172a', 
         const h   = Math.max(3, Math.round((val/max)*(height-28)))
         return (
           <div key={i} style={{ flex:1, display:'flex', flexDirection:'column', alignItems:'center', gap:3 }}>
-            {val>0 && <div style={{ fontSize:8, color:'#94a3b8', fontWeight:600 }}>€{val.toFixed(0)}</div>}
+            {val>0 && <div style={{ fontSize:8, color:'#a8957f', fontWeight:600 }}>€{val.toFixed(0)}</div>}
             <div style={{ width:'100%', height:h, background:color, borderRadius:'3px 3px 0 0', opacity:0.8 }}/>
-            <div style={{ fontSize:8, color:'#94a3b8', whiteSpace:'nowrap', overflow:'hidden', maxWidth:'100%', textAlign:'center' }}>{String(d[labelKey]).slice(-5)}</div>
+            <div style={{ fontSize:8, color:'#a8957f', whiteSpace:'nowrap', overflow:'hidden', maxWidth:'100%', textAlign:'center' }}>{String(d[labelKey]).slice(-5)}</div>
           </div>
         )
       })}
@@ -184,8 +184,8 @@ function BarChart({ data, valueKey='revenue', labelKey='date', color='#0f172a', 
 }
 
 function PieChart({ data, size=140 }) {
-  if (!data || !data.length) return <div style={{ width:size, height:size, display:'flex', alignItems:'center', justifyContent:'center', color:'#94a3b8', fontSize:12 }}>No data</div>
-  const COLORS = ['#0f172a','#374151','#6b7280','#9ca3af','#d1d5db','#2563eb','#16a34a']
+  if (!data || !data.length) return <div style={{ width:size, height:size, display:'flex', alignItems:'center', justifyContent:'center', color:'#a8957f', fontSize:12 }}>No data</div>
+  const COLORS = ['#2b1d14','#4a3a2e','#7a6553','#a8957f','#dccbb6','#9a5b2a','#4f7d47']
   const total  = data.reduce((s,d)=>s+Number(d.total_revenue||0),0)
   let cum=0; const r=size/2-8, cx=size/2, cy=size/2
   const slices = data.slice(0,7).map((d,i) => {
@@ -205,8 +205,8 @@ function PieChart({ data, size=140 }) {
         {slices.map((s,i) => (
           <div key={i} style={{ display:'flex', alignItems:'center', gap:8, fontSize:12 }}>
             <div style={{ width:8, height:8, borderRadius:2, background:s.color, flexShrink:0 }}/>
-            <span style={{ color:'#64748b' }}>{s.name}</span>
-            <span style={{ color:'#0f172a', fontWeight:700 }}>{(s.pct*100).toFixed(0)}%</span>
+            <span style={{ color:'#7a6553' }}>{s.name}</span>
+            <span style={{ color:'#2b1d14', fontWeight:700 }}>{(s.pct*100).toFixed(0)}%</span>
           </div>
         ))}
       </div>
@@ -239,41 +239,41 @@ function Dashboard({ t }) {
           { label:t.avgOrder    ||'Avg Order',       value:`€${Number(stats.avg_order).toFixed(2)}`,     sub:t.perTransaction||'Per order' },
         ].map(s => (
           <div key={s.label} style={{ ...card, padding:'24px 28px' }}>
-            <div style={{ fontSize:11, fontWeight:700, color:'#94a3b8', textTransform:'uppercase', letterSpacing:'0.1em', marginBottom:12 }}>{s.label}</div>
-            <div style={{ fontSize:36, fontWeight:900, color:'#0f172a', letterSpacing:'-1.5px', marginBottom:6 }}>{s.value}</div>
-            <div style={{ fontSize:12, color:'#94a3b8' }}>{s.sub}</div>
+            <div style={{ fontSize:11, fontWeight:700, color:'#a8957f', textTransform:'uppercase', letterSpacing:'0.1em', marginBottom:12 }}>{s.label}</div>
+            <div className="display" style={{ fontSize:38, fontWeight:600, color:'#2b1d14', marginBottom:6 }}>{s.value}</div>
+            <div style={{ fontSize:12, color:'#a8957f' }}>{s.sub}</div>
           </div>
         ))}
       </div>
       <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:16 }}>
         <div style={{ ...card, padding:'22px 24px' }}>
-          <div style={{ fontSize:14, fontWeight:700, color:'#0f172a', marginBottom:16 }}>{t.hourlySales||'Hourly Sales'}</div>
-          <BarChart data={hourly} valueKey="revenue" labelKey="hour" color="#0f172a" height={120} />
+          <div style={{ fontSize:14, fontWeight:700, color:'#2b1d14', marginBottom:16 }}>{t.hourlySales||'Hourly Sales'}</div>
+          <BarChart data={hourly} valueKey="revenue" labelKey="hour" color="#2b1d14" height={120} />
         </div>
         <div style={{ ...card, padding:'22px 24px' }}>
-          <div style={{ fontSize:14, fontWeight:700, color:'#0f172a', marginBottom:16 }}>{t.dailyRevenue||'Daily Revenue'}</div>
-          <BarChart data={daily} valueKey="revenue" labelKey="date" color="#374151" height={120} />
+          <div style={{ fontSize:14, fontWeight:700, color:'#2b1d14', marginBottom:16 }}>{t.dailyRevenue||'Daily Revenue'}</div>
+          <BarChart data={daily} valueKey="revenue" labelKey="date" color="#4a3a2e" height={120} />
         </div>
       </div>
       <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:16 }}>
         <div style={{ ...card, padding:'22px 24px' }}>
-          <div style={{ fontSize:14, fontWeight:700, color:'#0f172a', marginBottom:16 }}>{t.revenueByCategory||'By Category'}</div>
+          <div style={{ fontSize:14, fontWeight:700, color:'#2b1d14', marginBottom:16 }}>{t.revenueByCategory||'By Category'}</div>
           <PieChart data={products} />
         </div>
         <div style={{ ...card, overflow:'hidden' }}>
-          <div style={{ padding:'16px 20px', borderBottom:'1px solid #f1f5f9', fontSize:14, fontWeight:700, color:'#0f172a' }}>{t.topProducts||'Top Products'}</div>
+          <div style={{ padding:'16px 20px', borderBottom:'1px solid #f5eee4', fontSize:14, fontWeight:700, color:'#2b1d14' }}>{t.topProducts||'Top Products'}</div>
           <table style={{ width:'100%', borderCollapse:'collapse' }}>
             <THead cols={['#', t.name||'Name', t.orders||'Sold', t.revenue||'Revenue']} />
             <tbody>
               {products.slice(0,5).map((p,i) => (
                 <TRow key={p.name}>
-                  <td style={{ padding:'13px 20px', fontSize:13, color:'#94a3b8', fontWeight:700 }}>#{i+1}</td>
-                  <td style={{ padding:'13px 20px', fontSize:14, color:'#0f172a', fontWeight:600 }}>{p.name}</td>
-                  <td style={{ padding:'13px 20px', fontSize:14, color:'#64748b' }}>{p.total_sold}</td>
-                  <td style={{ padding:'13px 20px', fontSize:14, fontWeight:700, color:'#0f172a' }}>€{Number(p.total_revenue).toFixed(2)}</td>
+                  <td style={{ padding:'13px 20px', fontSize:13, color:'#a8957f', fontWeight:700 }}>#{i+1}</td>
+                  <td style={{ padding:'13px 20px', fontSize:14, color:'#2b1d14', fontWeight:600 }}>{p.name}</td>
+                  <td style={{ padding:'13px 20px', fontSize:14, color:'#7a6553' }}>{p.total_sold}</td>
+                  <td style={{ padding:'13px 20px', fontSize:14, fontWeight:700, color:'#2b1d14' }}>€{Number(p.total_revenue).toFixed(2)}</td>
                 </TRow>
               ))}
-              {!products.length && <tr><td colSpan={4} style={{ padding:28, textAlign:'center', color:'#94a3b8', fontSize:14 }}>{t.noDataYet||'No data yet'}</td></tr>}
+              {!products.length && <tr><td colSpan={4} style={{ padding:28, textAlign:'center', color:'#a8957f', fontSize:14 }}>{t.noDataYet||'No data yet'}</td></tr>}
             </tbody>
           </table>
         </div>
@@ -288,24 +288,24 @@ function RecentOrders({ t }) {
   useEffect(() => { api('getTodayOrders').then(o=>o&&setOrders(o)).catch(()=>{}) }, [])
   return (
     <div style={{ ...card, overflow:'hidden' }}>
-      <div style={{ padding:'16px 20px', borderBottom:'1px solid #f1f5f9', display:'flex', justifyContent:'space-between', alignItems:'center' }}>
-        <span style={{ fontSize:14, fontWeight:700, color:'#0f172a' }}>{t.recentOrders||'Recent Orders'}</span>
-        <span style={{ fontSize:13, color:'#94a3b8' }}>{orders.length} {t.orders||'orders'}</span>
+      <div style={{ padding:'16px 20px', borderBottom:'1px solid #f5eee4', display:'flex', justifyContent:'space-between', alignItems:'center' }}>
+        <span style={{ fontSize:14, fontWeight:700, color:'#2b1d14' }}>{t.recentOrders||'Recent Orders'}</span>
+        <span style={{ fontSize:13, color:'#a8957f' }}>{orders.length} {t.orders||'orders'}</span>
       </div>
       {!orders.length ? (
-        <div style={{ padding:28, textAlign:'center', color:'#94a3b8', fontSize:14 }}>{t.noOrdersYet||'No orders yet'}</div>
+        <div style={{ padding:28, textAlign:'center', color:'#a8957f', fontSize:14 }}>{t.noOrdersYet||'No orders yet'}</div>
       ) : (
         <table style={{ width:'100%', borderCollapse:'collapse' }}>
           <THead cols={[t.time||'Time', t.tableCol||'Table', t.waiterCol||'Waiter', t.totalCol||'Total']} />
           <tbody>
             {orders.slice(0,8).map(o => (
               <TRow key={o.id}>
-                <td style={{ padding:'13px 20px', fontSize:12, color:'#94a3b8', fontFamily:'monospace' }}>
+                <td style={{ padding:'13px 20px', fontSize:12, color:'#a8957f', fontFamily:'monospace' }}>
                   {new Date(o.created_at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}
                 </td>
-                <td style={{ padding:'13px 20px', fontSize:14, fontWeight:600, color:'#0f172a' }}>{o.table_name||t.toGoLabel||'To Go'}</td>
-                <td style={{ padding:'13px 20px', fontSize:14, color:'#64748b' }}>{o.waiter_name||'—'}</td>
-                <td style={{ padding:'13px 20px', fontSize:15, fontWeight:700, color:'#0f172a' }}>€{Number(o.total).toFixed(2)}</td>
+                <td style={{ padding:'13px 20px', fontSize:14, fontWeight:600, color:'#2b1d14' }}>{o.table_name||t.toGoLabel||'To Go'}</td>
+                <td style={{ padding:'13px 20px', fontSize:14, color:'#7a6553' }}>{o.waiter_name||'—'}</td>
+                <td style={{ padding:'13px 20px', fontSize:15, fontWeight:700, color:'#2b1d14' }}>€{Number(o.total).toFixed(2)}</td>
               </TRow>
             ))}
           </tbody>
@@ -380,7 +380,7 @@ function Products({ t }) {
     <div style={{ padding:'28px 32px' }}>
       <SectionHeader title={t.products||'Products'} action={!showForm && (
         <div style={{ display:'flex', gap:10 }}>
-          <Btn variant={sorting ? undefined : 'secondary'} onClick={() => setSorting(s => !s)} style={sorting ? { background:'#16a34a' } : undefined}>
+          <Btn variant={sorting ? undefined : 'secondary'} onClick={() => setSorting(s => !s)} style={sorting ? { background:'#4f7d47' } : undefined}>
             {sorting ? (t.doneSorting||'✓ Mbaro renditjen') : (t.sortProducts||'⇅ Rendit produktet')}
           </Btn>
           {!sorting && <Btn onClick={() => setShowForm(true)}>{t.addProduct||'+ Add Product'}</Btn>}
@@ -388,7 +388,7 @@ function Products({ t }) {
       )} />
 
       {sorting && (
-        <div style={{ ...card, padding:'12px 16px', marginBottom:16, background:'#eff6ff', border:'1px solid #bfdbfe', fontSize:13, color:'#1d4ed8' }}>
+        <div style={{ ...card, padding:'12px 16px', marginBottom:16, background:'#fbf3e8', border:'1px solid #ecd5b8', fontSize:13, color:'#7c4720' }}>
           {t.sortHint||'Përdor shigjetat ◀ ▶ për të ndryshuar radhën. Kjo radhë shfaqet edhe te kamarieri. Ruhet automatikisht.'}
         </div>
       )}
@@ -397,7 +397,7 @@ function Products({ t }) {
         <input value={search} onChange={e=>setSearch(e.target.value)} placeholder={t.searchProducts||'Search...'} style={{ ...inp, maxWidth:260 }} />
         <div style={{ display:'flex', gap:6 }}>
           {cats.map(c => (
-            <button key={c} className="touch" onClick={() => setFilterCat(c)} style={{ padding:'12px 18px', borderRadius:10, cursor:'pointer', border:filterCat===c?'1px solid #0f172a':'1px solid #e2e8f0', background:filterCat===c?'#0f172a':'#fff', color:filterCat===c?'#fff':'#64748b', fontSize:13, fontWeight:600, textTransform:'capitalize', fontFamily:'inherit' }}>
+            <button key={c} className="touch" onClick={() => setFilterCat(c)} style={{ padding:'12px 18px', borderRadius:10, cursor:'pointer', border:filterCat===c?'1px solid #2b1d14':'1px solid #ece1d1', background:filterCat===c?'#2b1d14':'#fff', color:filterCat===c?'#fff':'#7a6553', fontSize:13, fontWeight:600, textTransform:'capitalize', fontFamily:'inherit' }}>
               {c==='all'?(t.all||'All'):(t[c]||c)}
             </button>
           ))}
@@ -406,7 +406,7 @@ function Products({ t }) {
 
       {showForm && (
         <div style={{ ...card, padding:26, marginBottom:20 }}>
-          <div style={{ fontSize:16, fontWeight:700, color:'#0f172a', marginBottom:20 }}>{editId?(t.editProduct||'Edit'):(t.newProduct||'New Product')}</div>
+          <div style={{ fontSize:16, fontWeight:700, color:'#2b1d14', marginBottom:20 }}>{editId?(t.editProduct||'Edit'):(t.newProduct||'New Product')}</div>
           <div style={{ display:'grid', gridTemplateColumns:'repeat(3,1fr)', gap:16 }}>
             <div><span style={lbl}>{t.productName||'Name'}</span><input style={inp} value={form.name} placeholder="e.g. Espresso" onChange={e=>setForm(f=>({...f,name:e.target.value}))} /></div>
             <div><span style={lbl}>{t.category||'Category'}</span><select style={inp} value={form.category} onChange={e=>setForm(f=>({...f,category:e.target.value}))}>{['coffee','drinks','food','alcohol','desserts'].map(c=><option key={c} value={c}>{t[c]||c}</option>)}</select></div>
@@ -424,27 +424,27 @@ function Products({ t }) {
 
       <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fill,minmax(220px,1fr))', gap:14 }}>
         {!filtered.length ? (
-          <div style={{ gridColumn:'1/-1', ...card, padding:40, textAlign:'center', color:'#94a3b8', fontSize:15 }}>{t.noProducts||'No products'}</div>
+          <div style={{ gridColumn:'1/-1', ...card, padding:40, textAlign:'center', color:'#a8957f', fontSize:15 }}>{t.noProducts||'No products'}</div>
         ) : filtered.map(i => {
           const isLow = Number(i.stock) <= Number(i.stock_min||10)
           return (
             <div key={i.id} style={{ ...card, padding:18, position:'relative' }}>
-              {isLow && <div style={{ position:'absolute', top:12, right:12, background:'#fef2f2', color:'#ef4444', border:'1px solid #fecaca', fontSize:10, fontWeight:700, padding:'3px 8px', borderRadius:6, textTransform:'uppercase' }}>{t.lowStockBadge||'Low'}</div>}
-              <div style={{ fontSize:16, fontWeight:700, color:'#0f172a', marginBottom:3 }}>{i.name}</div>
-              <div style={{ fontSize:12, color:'#94a3b8', marginBottom:14, textTransform:'capitalize' }}>{t[i.category]||i.category}</div>
-              <div style={{ fontSize:24, fontWeight:900, color:'#0f172a', marginBottom:4 }}>€{Number(i.price).toFixed(2)}</div>
-              <div style={{ fontSize:12, color:isLow?'#ef4444':'#94a3b8', marginBottom:16 }}>
+              {isLow && <div style={{ position:'absolute', top:12, right:12, background:'#fcf1ec', color:'#c2532f', border:'1px solid #f2d0c3', fontSize:10, fontWeight:700, padding:'3px 8px', borderRadius:6, textTransform:'uppercase' }}>{t.lowStockBadge||'Low'}</div>}
+              <div style={{ fontSize:16, fontWeight:700, color:'#2b1d14', marginBottom:3 }}>{i.name}</div>
+              <div style={{ fontSize:12, color:'#a8957f', marginBottom:14, textTransform:'capitalize' }}>{t[i.category]||i.category}</div>
+              <div className="display" style={{ fontSize:25, fontWeight:600, color:'#2b1d14', marginBottom:4 }}>€{Number(i.price).toFixed(2)}</div>
+              <div style={{ fontSize:12, color:isLow?'#c2532f':'#a8957f', marginBottom:16 }}>
                 {t.stockLabel||'Stock:'} {Number(i.stock).toFixed(i.stock_unit==='kg'||i.stock_unit==='L'||i.stock_unit==='g'||i.stock_unit==='ml'?2:0)} {i.stock_unit}
               </div>
               {sorting ? (() => {
                 const pos = filtered.findIndex(x => x.id === i.id)
                 const arrow = (dir, label, disabled) => (
-                  <button className="touch" onClick={() => move(i, dir)} disabled={disabled} style={{ flex:1, padding:'12px 0', borderRadius:10, border:'1px solid #e2e8f0', background:disabled?'#f8fafc':'#0f172a', color:disabled?'#cbd5e1':'#fff', fontSize:18, fontWeight:800, cursor:disabled?'not-allowed':'pointer', fontFamily:'inherit' }}>{label}</button>
+                  <button className="touch" onClick={() => move(i, dir)} disabled={disabled} style={{ flex:1, padding:'12px 0', borderRadius:10, border:'1px solid #ece1d1', background:disabled?'#fbf7f1':'#2b1d14', color:disabled?'#dccbb6':'#fff', fontSize:18, fontWeight:800, cursor:disabled?'not-allowed':'pointer', fontFamily:'inherit' }}>{label}</button>
                 )
                 return (
                   <div style={{ display:'flex', gap:8, alignItems:'center' }}>
                     {arrow(-1, '◀', pos === 0)}
-                    <div style={{ minWidth:34, textAlign:'center', fontSize:14, fontWeight:800, color:'#64748b' }}>{pos + 1}</div>
+                    <div style={{ minWidth:34, textAlign:'center', fontSize:14, fontWeight:800, color:'#7a6553' }}>{pos + 1}</div>
                     {arrow(1, '▶', pos === filtered.length - 1)}
                   </div>
                 )
@@ -482,11 +482,11 @@ function Stock({ t, lowStock }) {
     <div style={{ padding:'28px 32px' }}>
       <SectionHeader title={t.stockTab||'Stock'} />
       {lowStock.length > 0 && (
-        <div style={{ ...card, padding:20, marginBottom:20, border:'1px solid #fecaca', background:'#fef9f9' }}>
-          <div style={{ fontSize:14, fontWeight:700, color:'#ef4444', marginBottom:12 }}>{t.lowStockAlerts||'Low Stock Alerts'} — {lowStock.length}</div>
+        <div style={{ ...card, padding:20, marginBottom:20, border:'1px solid #f2d0c3', background:'#fdf6f3' }}>
+          <div style={{ fontSize:14, fontWeight:700, color:'#c2532f', marginBottom:12 }}>{t.lowStockAlerts||'Low Stock Alerts'} — {lowStock.length}</div>
           <div style={{ display:'flex', gap:8, flexWrap:'wrap' }}>
             {lowStock.map(p => (
-              <div key={p.id} style={{ background:'#fff', borderRadius:8, padding:'8px 14px', border:'1px solid #fecaca', fontSize:13, color:'#ef4444', fontWeight:600 }}>
+              <div key={p.id} style={{ background:'#fff', borderRadius:8, padding:'8px 14px', border:'1px solid #f2d0c3', fontSize:13, color:'#c2532f', fontWeight:600 }}>
                 {p.name} — {Number(p.stock).toFixed(p.stock_unit==='kg'?2:0)} {p.stock_unit}
               </div>
             ))}
@@ -495,7 +495,7 @@ function Stock({ t, lowStock }) {
       )}
       {adjustId && (
         <div style={{ ...card, padding:22, marginBottom:20 }}>
-          <div style={{ fontSize:15, fontWeight:700, color:'#0f172a', marginBottom:14 }}>{t.adjustStock||'Adjust'} — {items.find(i=>i.id===adjustId)?.name}</div>
+          <div style={{ fontSize:15, fontWeight:700, color:'#2b1d14', marginBottom:14 }}>{t.adjustStock||'Adjust'} — {items.find(i=>i.id===adjustId)?.name}</div>
           <div style={{ display:'flex', gap:12, alignItems:'flex-end' }}>
             <div style={{ flex:1, maxWidth:260 }}>
               <span style={lbl}>{t.adjustQtyHint||'Quantity (+ add, - remove)'}</span>
@@ -511,20 +511,20 @@ function Stock({ t, lowStock }) {
           <THead cols={[t.name||'Product', t.category||'Category', t.stock||'Stock', t.unit||'Unit', 'Min', t.status||'Status', '']} />
           <tbody>
             {!items.length ? (
-              <tr><td colSpan={7} style={{ padding:28, textAlign:'center', color:'#94a3b8', fontSize:14 }}>{t.noStockYet||'No products'}</td></tr>
+              <tr><td colSpan={7} style={{ padding:28, textAlign:'center', color:'#a8957f', fontSize:14 }}>{t.noStockYet||'No products'}</td></tr>
             ) : items.map(i => {
               const isLow = Number(i.stock) <= Number(i.stock_min||10)
               return (
                 <TRow key={i.id}>
-                  <td style={{ padding:'14px 20px', fontSize:14, fontWeight:600, color:'#0f172a' }}>{i.name}</td>
-                  <td style={{ padding:'14px 20px', fontSize:13, color:'#64748b', textTransform:'capitalize' }}>{t[i.category]||i.category}</td>
-                  <td style={{ padding:'14px 20px', fontSize:15, fontWeight:700, color:isLow?'#ef4444':'#16a34a' }}>
+                  <td style={{ padding:'14px 20px', fontSize:14, fontWeight:600, color:'#2b1d14' }}>{i.name}</td>
+                  <td style={{ padding:'14px 20px', fontSize:13, color:'#7a6553', textTransform:'capitalize' }}>{t[i.category]||i.category}</td>
+                  <td style={{ padding:'14px 20px', fontSize:15, fontWeight:700, color:isLow?'#c2532f':'#4f7d47' }}>
                     {Number(i.stock).toFixed(i.stock_unit==='kg'||i.stock_unit==='g'||i.stock_unit==='L'||i.stock_unit==='ml'?2:0)}
                   </td>
-                  <td style={{ padding:'14px 20px', fontSize:13, color:'#94a3b8' }}>{i.stock_unit}</td>
-                  <td style={{ padding:'14px 20px', fontSize:13, color:'#94a3b8' }}>{i.stock_min||10}</td>
+                  <td style={{ padding:'14px 20px', fontSize:13, color:'#a8957f' }}>{i.stock_unit}</td>
+                  <td style={{ padding:'14px 20px', fontSize:13, color:'#a8957f' }}>{i.stock_min||10}</td>
                   <td style={{ padding:'14px 20px' }}>
-                    <span style={{ padding:'4px 12px', borderRadius:20, fontSize:11, fontWeight:600, background:isLow?'#fef2f2':'#f0fdf4', color:isLow?'#ef4444':'#16a34a', border:`1px solid ${isLow?'#fecaca':'#bbf7d0'}` }}>
+                    <span style={{ padding:'4px 12px', borderRadius:20, fontSize:11, fontWeight:600, background:isLow?'#fcf1ec':'#f0f5ec', color:isLow?'#c2532f':'#4f7d47', border:`1px solid ${isLow?'#f2d0c3':'#d3e4cb'}` }}>
                       {isLow?(t.statusLow||'Low'):(t.statusOK||'OK')}
                     </span>
                   </td>
@@ -549,7 +549,7 @@ function Employees({ t }) {
   const [emps, setEmps]         = useState([])
   const [showForm, setShowForm] = useState(false)
   const [editId, setEditId]     = useState(null)
-  const [form, setForm] = useState({ name:'', role:'waiter', card_uid:'', pin:'', status:'active', shift_start:'08:00', shift_end:'16:00', avatar_color:'#2563eb' })
+  const [form, setForm] = useState({ name:'', role:'waiter', card_uid:'', pin:'', status:'active', shift_start:'08:00', shift_end:'16:00', avatar_color:'#9a5b2a' })
 
   useEffect(() => { load() }, [])
   async function load() { try { const d=await api('getEmployees'); if(d) setEmps(d) } catch(e) {} }
@@ -563,13 +563,13 @@ function Employees({ t }) {
 
   function startEdit(e) {
     setEditId(e.id)
-    setForm({ name:e.name, role:e.role, card_uid:e.card_uid||'', pin:e.pin||'', status:e.status, shift_start:e.shift_start||'08:00', shift_end:e.shift_end||'16:00', avatar_color:e.avatar_color||'#2563eb' })
+    setForm({ name:e.name, role:e.role, card_uid:e.card_uid||'', pin:e.pin||'', status:e.status, shift_start:e.shift_start||'08:00', shift_end:e.shift_end||'16:00', avatar_color:avatarColor(e.avatar_color) })
     setShowForm(true)
   }
 
   function cancel() {
     setEditId(null); setShowForm(false)
-    setForm({ name:'', role:'waiter', card_uid:'', pin:'', status:'active', shift_start:'08:00', shift_end:'16:00', avatar_color:'#2563eb' })
+    setForm({ name:'', role:'waiter', card_uid:'', pin:'', status:'active', shift_start:'08:00', shift_end:'16:00', avatar_color:'#9a5b2a' })
   }
 
   return (
@@ -578,12 +578,12 @@ function Employees({ t }) {
 
       {showForm && (
         <div style={{ ...card, padding:26, marginBottom:20 }}>
-          <div style={{ fontSize:16, fontWeight:700, color:'#0f172a', marginBottom:20 }}>{editId?(t.editEmployee||'Edit'):(t.newEmployee||'New Employee')}</div>
+          <div style={{ fontSize:16, fontWeight:700, color:'#2b1d14', marginBottom:20 }}>{editId?(t.editEmployee||'Edit'):(t.newEmployee||'New Employee')}</div>
           <div style={{ marginBottom:20 }}>
             <span style={lbl}>{t.avatarColor||'Color'}</span>
             <div style={{ display:'flex', gap:10 }}>
               {AVATAR_COLORS.map(c => (
-                <div key={c} className="touch" onClick={() => setForm(f=>({...f,avatar_color:c}))} style={{ width:38, height:38, borderRadius:9, background:c, cursor:'pointer', border:form.avatar_color===c?'3px solid #0f172a':'3px solid transparent', display:'flex', alignItems:'center', justifyContent:'center', transition:'all .15s' }}>
+                <div key={c} className="touch" onClick={() => setForm(f=>({...f,avatar_color:c}))} style={{ width:38, height:38, borderRadius:9, background:c, cursor:'pointer', border:form.avatar_color===c?'3px solid #2b1d14':'3px solid transparent', display:'flex', alignItems:'center', justifyContent:'center', transition:'all .15s' }}>
                   {form.avatar_color===c && <span style={{ color:'#fff', fontSize:16, fontWeight:800 }}>✓</span>}
                 </div>
               ))}
@@ -607,18 +607,18 @@ function Employees({ t }) {
 
       <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fill,minmax(280px,1fr))', gap:16 }}>
         {!emps.length ? (
-          <div style={{ gridColumn:'1/-1', ...card, padding:40, textAlign:'center', color:'#94a3b8', fontSize:15 }}>{t.noEmployees||'No employees'}</div>
+          <div style={{ gridColumn:'1/-1', ...card, padding:40, textAlign:'center', color:'#a8957f', fontSize:15 }}>{t.noEmployees||'No employees'}</div>
         ) : emps.map(e => (
           <div key={e.id} style={{ ...card, padding:20 }}>
             <div style={{ display:'flex', alignItems:'center', gap:14, marginBottom:16 }}>
-              <div style={{ width:48, height:48, borderRadius:14, background:e.avatar_color||'#2563eb', display:'flex', alignItems:'center', justifyContent:'center', fontSize:18, fontWeight:900, color:'#fff', flexShrink:0 }}>
+              <div style={{ width:48, height:48, borderRadius:14, background:avatarColor(e.avatar_color), display:'flex', alignItems:'center', justifyContent:'center', fontSize:18, fontWeight:900, color:'#fff', flexShrink:0 }}>
                 {e.name.split(' ').map(n=>n[0]).join('').slice(0,2)}
               </div>
               <div style={{ minWidth:0 }}>
-                <div style={{ fontSize:16, fontWeight:700, color:'#0f172a', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{e.name}</div>
+                <div style={{ fontSize:16, fontWeight:700, color:'#2b1d14', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{e.name}</div>
                 <div style={{ display:'flex', gap:6, marginTop:5 }}>
-                  <span style={{ padding:'3px 9px', borderRadius:6, fontSize:11, fontWeight:600, background:'#f1f5f9', color:'#475569', textTransform:'capitalize' }}>{t[e.role+'Role']||e.role}</span>
-                  <span style={{ padding:'3px 9px', borderRadius:6, fontSize:11, fontWeight:600, background:e.status==='active'?'#f0fdf4':'#fef2f2', color:e.status==='active'?'#16a34a':'#ef4444' }}>{e.status==='active'?(t.active||'Active'):(t.inactive||'Inactive')}</span>
+                  <span style={{ padding:'3px 9px', borderRadius:6, fontSize:11, fontWeight:600, background:'#f5eee4', color:'#5c4a3c', textTransform:'capitalize' }}>{t[e.role+'Role']||e.role}</span>
+                  <span style={{ padding:'3px 9px', borderRadius:6, fontSize:11, fontWeight:600, background:e.status==='active'?'#f0f5ec':'#fcf1ec', color:e.status==='active'?'#4f7d47':'#c2532f' }}>{e.status==='active'?(t.active||'Active'):(t.inactive||'Inactive')}</span>
                 </div>
               </div>
             </div>
@@ -629,8 +629,8 @@ function Employees({ t }) {
                 { label:t.rfid ||'RFID',  value:e.card_uid||(t.noCard||'Not set') },
               ].map(row => (
                 <div key={row.label} style={{ display:'flex', justifyContent:'space-between', alignItems:'center', fontSize:14 }}>
-                  <span style={{ color:'#94a3b8' }}>{row.label}</span>
-                  <span style={{ fontWeight:600, color:'#0f172a' }}>{row.value}</span>
+                  <span style={{ color:'#a8957f' }}>{row.label}</span>
+                  <span style={{ fontWeight:600, color:'#2b1d14' }}>{row.value}</span>
                 </div>
               ))}
             </div>
@@ -671,11 +671,11 @@ function TablesTab({ t }) {
       )}
       <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fill,minmax(160px,1fr))', gap:12 }}>
         {!tables.length ? (
-          <div style={{ gridColumn:'1/-1', ...card, padding:40, textAlign:'center', color:'#94a3b8', fontSize:15 }}>{t.noTables||'No tables'}</div>
+          <div style={{ gridColumn:'1/-1', ...card, padding:40, textAlign:'center', color:'#a8957f', fontSize:15 }}>{t.noTables||'No tables'}</div>
         ) : tables.map(tb => (
           <div key={tb.id} style={{ ...card, padding:20, textAlign:'center' }}>
-            <div style={{ fontSize:16, fontWeight:700, color:'#0f172a', marginBottom:4 }}>{tb.name}</div>
-            <div style={{ fontSize:11, color:'#16a34a', fontWeight:600, textTransform:'uppercase', letterSpacing:'0.1em', marginBottom:14 }}>{t.activeStatus||'Active'}</div>
+            <div style={{ fontSize:16, fontWeight:700, color:'#2b1d14', marginBottom:4 }}>{tb.name}</div>
+            <div style={{ fontSize:11, color:'#4f7d47', fontWeight:600, textTransform:'uppercase', letterSpacing:'0.1em', marginBottom:14 }}>{t.activeStatus||'Active'}</div>
             <Btn variant="danger" onClick={async()=>{ if(window.confirm(t.removeTableConfirm||'Remove?')){ await api('deleteTable',tb.id); load() } }} style={{ width:'100%', textAlign:'center', padding:'10px 0' }}>
               {t.remove||'Remove'}
             </Btn>
@@ -751,19 +751,19 @@ function Reports({ t }) {
       {/* Period selector */}
       <div style={{ display:'flex', gap:8, alignItems:'center', flexWrap:'wrap' }}>
         {PERIODS.map(p => (
-          <button key={p.key} className="touch" onClick={() => setPeriodRange(p.key)} style={{ padding:'12px 22px', borderRadius:10, cursor:'pointer', border:period===p.key?'1px solid #0f172a':'1px solid #e2e8f0', background:period===p.key?'#0f172a':'#fff', color:period===p.key?'#fff':'#64748b', fontSize:14, fontWeight:600, textTransform:'capitalize', fontFamily:'inherit' }}>
+          <button key={p.key} className="touch" onClick={() => setPeriodRange(p.key)} style={{ padding:'12px 22px', borderRadius:10, cursor:'pointer', border:period===p.key?'1px solid #2b1d14':'1px solid #ece1d1', background:period===p.key?'#2b1d14':'#fff', color:period===p.key?'#fff':'#7a6553', fontSize:14, fontWeight:600, textTransform:'capitalize', fontFamily:'inherit' }}>
             {p.label}
           </button>
         ))}
         {period==='custom' && (
           <>
             <input type="date" value={from} onChange={e=>setFrom(e.target.value)} style={{ ...inp, width:'auto' }} />
-            <span style={{ color:'#94a3b8' }}>→</span>
+            <span style={{ color:'#a8957f' }}>→</span>
             <input type="date" value={to}   onChange={e=>setTo(e.target.value)}   style={{ ...inp, width:'auto' }} />
             <Btn onClick={loadReports} style={{ padding:'12px 20px' }}>{t.apply||'Load'}</Btn>
           </>
         )}
-        <div style={{ marginLeft:'auto', fontSize:13, color:'#94a3b8' }}>{from===to?from:`${from} → ${to}`}</div>
+        <div style={{ marginLeft:'auto', fontSize:13, color:'#a8957f' }}>{from===to?from:`${from} → ${to}`}</div>
       </div>
 
       {/* Overview stats */}
@@ -774,27 +774,27 @@ function Reports({ t }) {
           { label:t.average||'Average', value:`€${Number(stats.avg_order).toFixed(2)}`,     sub:t.perTransaction||'Per order' },
         ].map(s => (
           <div key={s.label} style={{ ...card, padding:'20px 24px' }}>
-            <div style={{ fontSize:11, fontWeight:700, color:'#94a3b8', textTransform:'uppercase', letterSpacing:'0.1em', marginBottom:10 }}>{s.label}</div>
-            <div style={{ fontSize:32, fontWeight:900, color:'#0f172a', letterSpacing:'-1px', marginBottom:4 }}>{s.value}</div>
-            <div style={{ fontSize:12, color:'#94a3b8' }}>{s.sub}</div>
+            <div style={{ fontSize:11, fontWeight:700, color:'#a8957f', textTransform:'uppercase', letterSpacing:'0.1em', marginBottom:10 }}>{s.label}</div>
+            <div className="display" style={{ fontSize:34, fontWeight:600, color:'#2b1d14', marginBottom:4 }}>{s.value}</div>
+            <div style={{ fontSize:12, color:'#a8957f' }}>{s.sub}</div>
           </div>
         ))}
       </div>
 
       {/* Revenue chart */}
       <div style={{ ...card, padding:'22px 24px' }}>
-        <div style={{ fontSize:14, fontWeight:700, color:'#0f172a', marginBottom:16 }}>{t.revenueByDay||'Revenue by Day'}</div>
-        <BarChart data={daily} valueKey="revenue" labelKey="date" color="#0f172a" height={140} />
+        <div style={{ fontSize:14, fontWeight:700, color:'#2b1d14', marginBottom:16 }}>{t.revenueByDay||'Revenue by Day'}</div>
+        <BarChart data={daily} valueKey="revenue" labelKey="date" color="#2b1d14" height={140} />
       </div>
 
       {/* Waiter Wallets — live cash status */}
       <div style={{ ...card, overflow:'hidden' }}>
-        <div style={{ padding:'16px 20px', borderBottom:'1px solid #f1f5f9', display:'flex', justifyContent:'space-between', alignItems:'center' }}>
-          <span style={{ fontSize:14, fontWeight:700, color:'#0f172a' }}>Kuletat e Kamarierëve — Sot</span>
-          <span style={{ fontSize:12, color:'#94a3b8' }}>Live · 15s</span>
+        <div style={{ padding:'16px 20px', borderBottom:'1px solid #f5eee4', display:'flex', justifyContent:'space-between', alignItems:'center' }}>
+          <span style={{ fontSize:14, fontWeight:700, color:'#2b1d14' }}>Kuletat e Kamarierëve — Sot</span>
+          <span style={{ fontSize:12, color:'#a8957f' }}>Live · 15s</span>
         </div>
         {!wallets.length ? (
-          <div style={{ padding:28, textAlign:'center', color:'#94a3b8', fontSize:14 }}>Asnjë kamarier aktiv</div>
+          <div style={{ padding:28, textAlign:'center', color:'#a8957f', fontSize:14 }}>Asnjë kamarier aktiv</div>
         ) : (
           <table style={{ width:'100%', borderCollapse:'collapse' }}>
             <THead cols={['Kamarieri','Porosi','Fond Fillestar','Shitje Cash','Kuletë Aktuale','Status']} />
@@ -803,35 +803,35 @@ function Reports({ t }) {
                 <TRow key={w.id}>
                   <td style={{ padding:'14px 20px' }}>
                     <div style={{ display:'flex', alignItems:'center', gap:10 }}>
-                      <div style={{ width:34, height:34, borderRadius:9, background:w.avatar_color||'#2563eb', display:'flex', alignItems:'center', justifyContent:'center', fontSize:12, fontWeight:800, color:'#fff', flexShrink:0 }}>
+                      <div style={{ width:34, height:34, borderRadius:9, background:avatarColor(w.avatar_color), display:'flex', alignItems:'center', justifyContent:'center', fontSize:12, fontWeight:800, color:'#fff', flexShrink:0 }}>
                         {w.name?.split(' ').map(n=>n[0]).join('').slice(0,2)}
                       </div>
-                      <span style={{ fontSize:14, fontWeight:600, color:'#0f172a' }}>{w.name}</span>
+                      <span style={{ fontSize:14, fontWeight:600, color:'#2b1d14' }}>{w.name}</span>
                     </div>
                   </td>
-                  <td style={{ padding:'14px 20px', fontSize:14, color:'#64748b' }}>{w.total_orders}</td>
-                  <td style={{ padding:'14px 20px', fontSize:14, color:'#64748b' }}>€{Number(w.starting_cash).toFixed(2)}</td>
-                  <td style={{ padding:'14px 20px', fontSize:14, fontWeight:600, color:'#16a34a' }}>€{Number(w.cash_collected).toFixed(2)}</td>
+                  <td style={{ padding:'14px 20px', fontSize:14, color:'#7a6553' }}>{w.total_orders}</td>
+                  <td style={{ padding:'14px 20px', fontSize:14, color:'#7a6553' }}>€{Number(w.starting_cash).toFixed(2)}</td>
+                  <td style={{ padding:'14px 20px', fontSize:14, fontWeight:600, color:'#4f7d47' }}>€{Number(w.cash_collected).toFixed(2)}</td>
                   <td style={{ padding:'14px 20px' }}>
-                    <span style={{ background:'#f0fdf4', border:'1px solid #bbf7d0', borderRadius:8, padding:'6px 14px', fontSize:15, fontWeight:900, color:'#16a34a' }}>
+                    <span style={{ background:'#f0f5ec', border:'1px solid #d3e4cb', borderRadius:8, padding:'6px 14px', fontSize:15, fontWeight:900, color:'#4f7d47' }}>
                       €{Number(w.current_wallet).toFixed(2)}
                     </span>
                   </td>
                   <td style={{ padding:'14px 20px' }}>
                     {w.is_closed ? (
                       <div style={{ display:'flex', alignItems:'center', gap:8 }}>
-                        <span style={{ background:'#fef3c7', border:'1px solid #fde68a', color:'#d97706', fontSize:11, fontWeight:700, padding:'4px 10px', borderRadius:20 }}>Mbyllur</span>
+                        <span style={{ background:'#fbf0d6', border:'1px solid #f0dca8', color:'#a9731b', fontSize:11, fontWeight:700, padding:'4px 10px', borderRadius:20 }}>Mbyllur</span>
                         <button className="touch" onClick={async () => {
                           if (!window.confirm(`Të rihapet dita për ${w.name}?`)) return
                           await api('reopenDay', w.id)
                           const fresh = await api('getWaiterWallets').catch(()=>null)
                           if (fresh) setWallets(fresh)
-                        }} style={{ background:'#2563eb', border:'none', color:'#fff', fontSize:11, fontWeight:700, padding:'5px 10px', borderRadius:8, cursor:'pointer', fontFamily:'inherit' }}>Rihap</button>
+                        }} style={{ background:'#9a5b2a', border:'none', color:'#fff', fontSize:11, fontWeight:700, padding:'5px 10px', borderRadius:8, cursor:'pointer', fontFamily:'inherit' }}>Rihap</button>
                       </div>
                     ) : w.has_started ? (
-                      <span style={{ background:'#f0fdf4', border:'1px solid #bbf7d0', color:'#16a34a', fontSize:11, fontWeight:700, padding:'4px 10px', borderRadius:20 }}>Aktiv</span>
+                      <span style={{ background:'#f0f5ec', border:'1px solid #d3e4cb', color:'#4f7d47', fontSize:11, fontWeight:700, padding:'4px 10px', borderRadius:20 }}>Aktiv</span>
                     ) : (
-                      <span style={{ background:'#f1f5f9', border:'1px solid #e2e8f0', color:'#94a3b8', fontSize:11, fontWeight:700, padding:'4px 10px', borderRadius:20 }}>Pa filluar</span>
+                      <span style={{ background:'#f5eee4', border:'1px solid #ece1d1', color:'#a8957f', fontSize:11, fontWeight:700, padding:'4px 10px', borderRadius:20 }}>Pa filluar</span>
                     )}
                   </td>
                 </TRow>
@@ -844,66 +844,66 @@ function Reports({ t }) {
       {/* Waiter Performance + Pie */}
       <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:16 }}>
         <div style={{ ...card, overflow:'hidden' }}>
-          <div style={{ padding:'16px 20px', borderBottom:'1px solid #f1f5f9', fontSize:14, fontWeight:700, color:'#0f172a' }}>{t.waiterPerformance||'Waiter Performance'}</div>
+          <div style={{ padding:'16px 20px', borderBottom:'1px solid #f5eee4', fontSize:14, fontWeight:700, color:'#2b1d14' }}>{t.waiterPerformance||'Waiter Performance'}</div>
           <table style={{ width:'100%', borderCollapse:'collapse' }}>
             <THead cols={[t.waiterCol||'Waiter', t.orders||'Orders', t.revenue||'Revenue', t.average||'Avg']} />
             <tbody>
               {!waiters.length ? (
-                <tr><td colSpan={4} style={{ padding:28, textAlign:'center', color:'#94a3b8', fontSize:14 }}>{t.noDataPeriod||'No data'}</td></tr>
+                <tr><td colSpan={4} style={{ padding:28, textAlign:'center', color:'#a8957f', fontSize:14 }}>{t.noDataPeriod||'No data'}</td></tr>
               ) : waiters.map((w,i) => (
                 <TRow key={w.name}>
                   <td style={{ padding:'14px 20px', cursor:'pointer' }} onClick={() => setSelEmp(wallets.find(x=>x.name===w.name)||null)}>
                     <div style={{ display:'flex', alignItems:'center', gap:10 }}>
-                      <div style={{ width:34, height:34, borderRadius:9, background:w.avatar_color||'#2563eb', display:'flex', alignItems:'center', justifyContent:'center', fontSize:12, fontWeight:800, color:'#fff', flexShrink:0 }}>
+                      <div style={{ width:34, height:34, borderRadius:9, background:avatarColor(w.avatar_color), display:'flex', alignItems:'center', justifyContent:'center', fontSize:12, fontWeight:800, color:'#fff', flexShrink:0 }}>
                         {w.name?.split(' ').map(n=>n[0]).join('').slice(0,2)}
                       </div>
                       <div>
-                        <div style={{ fontSize:14, fontWeight:600, color:'#0f172a' }}>{w.name}</div>
-                        {i===0 && <div style={{ fontSize:10, color:'#f59e0b', fontWeight:700 }}>{t.topSeller||'TOP SELLER'}</div>}
+                        <div style={{ fontSize:14, fontWeight:600, color:'#2b1d14' }}>{w.name}</div>
+                        {i===0 && <div style={{ fontSize:10, color:'#c98f24', fontWeight:700 }}>{t.topSeller||'TOP SELLER'}</div>}
                       </div>
                     </div>
                   </td>
-                  <td style={{ padding:'14px 20px', fontSize:14, color:'#64748b' }}>{w.total_orders}</td>
-                  <td style={{ padding:'14px 20px', fontSize:14, fontWeight:700, color:'#0f172a' }}>€{Number(w.total_revenue).toFixed(2)}</td>
-                  <td style={{ padding:'14px 20px', fontSize:13, color:'#64748b' }}>€{Number(w.avg_order).toFixed(2)}</td>
+                  <td style={{ padding:'14px 20px', fontSize:14, color:'#7a6553' }}>{w.total_orders}</td>
+                  <td style={{ padding:'14px 20px', fontSize:14, fontWeight:700, color:'#2b1d14' }}>€{Number(w.total_revenue).toFixed(2)}</td>
+                  <td style={{ padding:'14px 20px', fontSize:13, color:'#7a6553' }}>€{Number(w.avg_order).toFixed(2)}</td>
                 </TRow>
               ))}
             </tbody>
           </table>
-          <div style={{ padding:'10px 20px', fontSize:12, color:'#94a3b8', borderTop:'1px solid #f1f5f9' }}>
+          <div style={{ padding:'10px 20px', fontSize:12, color:'#a8957f', borderTop:'1px solid #f5eee4' }}>
             Kliko emrin për të parë produktet e shitura
           </div>
         </div>
         <div style={{ ...card, padding:'22px 24px' }}>
-          <div style={{ fontSize:14, fontWeight:700, color:'#0f172a', marginBottom:16 }}>{t.topProducts||'Top Products'}</div>
+          <div style={{ fontSize:14, fontWeight:700, color:'#2b1d14', marginBottom:16 }}>{t.topProducts||'Top Products'}</div>
           <PieChart data={products} />
         </div>
       </div>
 
       {/* Selected employee products */}
       {selEmp && (
-        <div style={{ ...card, overflow:'hidden', border:'2px solid #0f172a' }}>
-          <div style={{ padding:'16px 20px', borderBottom:'1px solid #f1f5f9', display:'flex', justifyContent:'space-between', alignItems:'center' }}>
+        <div style={{ ...card, overflow:'hidden', border:'2px solid #2b1d14' }}>
+          <div style={{ padding:'16px 20px', borderBottom:'1px solid #f5eee4', display:'flex', justifyContent:'space-between', alignItems:'center' }}>
             <div style={{ display:'flex', alignItems:'center', gap:10 }}>
-              <div style={{ width:32, height:32, borderRadius:8, background:selEmp.avatar_color||'#2563eb', display:'flex', alignItems:'center', justifyContent:'center', fontSize:12, fontWeight:800, color:'#fff' }}>
+              <div style={{ width:32, height:32, borderRadius:8, background:avatarColor(selEmp.avatar_color), display:'flex', alignItems:'center', justifyContent:'center', fontSize:12, fontWeight:800, color:'#fff' }}>
                 {selEmp.name?.split(' ').map(n=>n[0]).join('').slice(0,2)}
               </div>
-              <span style={{ fontSize:14, fontWeight:700, color:'#0f172a' }}>Produktet e Shitura — {selEmp.name}</span>
+              <span style={{ fontSize:14, fontWeight:700, color:'#2b1d14' }}>Produktet e Shitura — {selEmp.name}</span>
             </div>
-            <button className="touch" onClick={() => setSelEmp(null)} style={{ width:28, height:28, borderRadius:8, background:'#f1f5f9', border:'none', cursor:'pointer', fontSize:14, color:'#64748b', display:'flex', alignItems:'center', justifyContent:'center' }}>×</button>
+            <button className="touch" onClick={() => setSelEmp(null)} style={{ width:28, height:28, borderRadius:8, background:'#f5eee4', border:'none', cursor:'pointer', fontSize:14, color:'#7a6553', display:'flex', alignItems:'center', justifyContent:'center' }}>×</button>
           </div>
           {!empProducts.length ? (
-            <div style={{ padding:28, textAlign:'center', color:'#94a3b8', fontSize:14 }}>Asnjë shitje në këtë periudhë</div>
+            <div style={{ padding:28, textAlign:'center', color:'#a8957f', fontSize:14 }}>Asnjë shitje në këtë periudhë</div>
           ) : (
             <table style={{ width:'100%', borderCollapse:'collapse' }}>
               <THead cols={['Produkti','Sasia e Shitur','Porosi','Të Ardhura']} />
               <tbody>
                 {empProducts.map(p => (
                   <TRow key={p.name}>
-                    <td style={{ padding:'12px 20px', fontSize:14, fontWeight:600, color:'#0f172a' }}>{p.name}</td>
-                    <td style={{ padding:'12px 20px', fontSize:14, color:'#64748b' }}>{p.qty}</td>
-                    <td style={{ padding:'12px 20px', fontSize:14, color:'#64748b' }}>{p.order_count}</td>
-                    <td style={{ padding:'12px 20px', fontSize:14, fontWeight:700, color:'#0f172a' }}>€{Number(p.revenue).toFixed(2)}</td>
+                    <td style={{ padding:'12px 20px', fontSize:14, fontWeight:600, color:'#2b1d14' }}>{p.name}</td>
+                    <td style={{ padding:'12px 20px', fontSize:14, color:'#7a6553' }}>{p.qty}</td>
+                    <td style={{ padding:'12px 20px', fontSize:14, color:'#7a6553' }}>{p.order_count}</td>
+                    <td style={{ padding:'12px 20px', fontSize:14, fontWeight:700, color:'#2b1d14' }}>€{Number(p.revenue).toFixed(2)}</td>
                   </TRow>
                 ))}
               </tbody>
@@ -914,12 +914,12 @@ function Reports({ t }) {
 
       {/* All orders */}
       <div style={{ ...card, overflow:'hidden' }}>
-        <div style={{ padding:'16px 20px', borderBottom:'1px solid #f1f5f9', display:'flex', justifyContent:'space-between', alignItems:'center' }}>
-          <span style={{ fontSize:14, fontWeight:700, color:'#0f172a' }}>{t.allOrders||'All Orders'} ({orders.length})</span>
-          <span style={{ fontSize:13, color:'#94a3b8' }}>{t.totalRevenue||'Total:'} €{Number(stats.total_revenue).toFixed(2)}</span>
+        <div style={{ padding:'16px 20px', borderBottom:'1px solid #f5eee4', display:'flex', justifyContent:'space-between', alignItems:'center' }}>
+          <span style={{ fontSize:14, fontWeight:700, color:'#2b1d14' }}>{t.allOrders||'All Orders'} ({orders.length})</span>
+          <span style={{ fontSize:13, color:'#a8957f' }}>{t.totalRevenue||'Total:'} €{Number(stats.total_revenue).toFixed(2)}</span>
         </div>
         {!orders.length ? (
-          <div style={{ padding:28, textAlign:'center', color:'#94a3b8', fontSize:14 }}>{t.noOrdersPeriod||'No orders'}</div>
+          <div style={{ padding:28, textAlign:'center', color:'#a8957f', fontSize:14 }}>{t.noOrdersPeriod||'No orders'}</div>
         ) : (
           <div style={{ maxHeight:320, overflowY:'auto' }}>
             <table style={{ width:'100%', borderCollapse:'collapse' }}>
@@ -927,12 +927,12 @@ function Reports({ t }) {
               <tbody>
                 {orders.map(o => (
                   <TRow key={o.id}>
-                    <td style={{ padding:'12px 20px', fontSize:12, color:'#94a3b8', fontFamily:'monospace' }}>
+                    <td style={{ padding:'12px 20px', fontSize:12, color:'#a8957f', fontFamily:'monospace' }}>
                       {new Date(o.created_at).toLocaleString([],{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})}
                     </td>
-                    <td style={{ padding:'12px 20px', fontSize:14, fontWeight:600, color:'#0f172a' }}>{o.table_name||(o.is_togo?t.toGoLabel||'To Go':'—')}</td>
-                    <td style={{ padding:'12px 20px', fontSize:14, color:'#64748b' }}>{o.waiter_name||'—'}</td>
-                    <td style={{ padding:'12px 20px', fontSize:15, fontWeight:700, color:'#0f172a' }}>€{Number(o.total).toFixed(2)}</td>
+                    <td style={{ padding:'12px 20px', fontSize:14, fontWeight:600, color:'#2b1d14' }}>{o.table_name||(o.is_togo?t.toGoLabel||'To Go':'—')}</td>
+                    <td style={{ padding:'12px 20px', fontSize:14, color:'#7a6553' }}>{o.waiter_name||'—'}</td>
+                    <td style={{ padding:'12px 20px', fontSize:15, fontWeight:700, color:'#2b1d14' }}>€{Number(o.total).toFixed(2)}</td>
                   </TRow>
                 ))}
               </tbody>
@@ -969,7 +969,7 @@ function HappyHour({ t }) {
       <SectionHeader title={t.happyHourTab||'Happy Hour'} action={!showForm && <Btn onClick={() => setShowForm(true)}>{t.addHappyHour||'+ Add'}</Btn>} />
       {showForm && (
         <div style={{ ...card, padding:26, marginBottom:20 }}>
-          <div style={{ fontSize:16, fontWeight:700, color:'#0f172a', marginBottom:20 }}>{t.newHappyHour||'New Happy Hour'}</div>
+          <div style={{ fontSize:16, fontWeight:700, color:'#2b1d14', marginBottom:20 }}>{t.newHappyHour||'New Happy Hour'}</div>
           <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:16 }}>
             <div><span style={lbl}>{t.hhName||'Name'}</span><input style={inp} value={form.name} onChange={e=>setForm(f=>({...f,name:e.target.value}))} /></div>
             <div><span style={lbl}>{t.hhDiscount||'Discount %'}</span><input style={inp} type="number" value={form.discount} onChange={e=>setForm(f=>({...f,discount:e.target.value}))} /></div>
@@ -986,7 +986,7 @@ function HappyHour({ t }) {
                     const days=form.days.split(',').map(Number)
                     const next=active?days.filter(x=>x!==d):[...days,d]
                     setForm(f=>({...f,days:next.sort().join(',')}))
-                  }} style={{ width:48, height:48, borderRadius:10, border:`1px solid ${active?'#0f172a':'#e2e8f0'}`, cursor:'pointer', background:active?'#0f172a':'#fff', color:active?'#fff':'#64748b', fontSize:12, fontWeight:600, fontFamily:'inherit' }}>
+                  }} style={{ width:48, height:48, borderRadius:10, border:`1px solid ${active?'#2b1d14':'#ece1d1'}`, cursor:'pointer', background:active?'#2b1d14':'#fff', color:active?'#fff':'#7a6553', fontSize:12, fontWeight:600, fontFamily:'inherit' }}>
                     {DAY_NAMES[d]}
                   </button>
                 )
@@ -1001,22 +1001,22 @@ function HappyHour({ t }) {
       )}
       <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fill,minmax(260px,1fr))', gap:14 }}>
         {!hours.length ? (
-          <div style={{ gridColumn:'1/-1', ...card, padding:40, textAlign:'center', color:'#94a3b8', fontSize:15 }}>{t.noHappyHours||'No happy hours'}</div>
+          <div style={{ gridColumn:'1/-1', ...card, padding:40, textAlign:'center', color:'#a8957f', fontSize:15 }}>{t.noHappyHours||'No happy hours'}</div>
         ) : hours.map(h => {
           const now=new Date(), time=now.toTimeString().slice(0,5), day=now.getDay()||7
           const isActive = h.active && h.days.split(',').map(Number).includes(day) && time>=h.start_time && time<=h.end_time
           return (
-            <div key={h.id} style={{ ...card, padding:20, background:isActive?'#fffbeb':'#fff' }}>
-              {isActive && <div style={{ display:'inline-block', fontSize:10, fontWeight:700, color:'#d97706', background:'#fef3c7', border:'1px solid #fde68a', borderRadius:6, padding:'3px 8px', textTransform:'uppercase', letterSpacing:'0.06em', marginBottom:10 }}>{t.hhActiveNow||'Active Now'}</div>}
-              <div style={{ fontSize:17, fontWeight:700, color:'#0f172a', marginBottom:4 }}>{h.name}</div>
-              <div style={{ fontSize:30, fontWeight:900, color:'#0f172a', marginBottom:10 }}>-{h.discount}%</div>
-              <div style={{ fontSize:13, color:'#64748b', marginBottom:4 }}>{h.start_time} – {h.end_time}</div>
-              <div style={{ fontSize:12, color:'#94a3b8', marginBottom:18 }}>{h.days.split(',').map(d=>DAY_NAMES[Number(d)]).join(', ')}</div>
+            <div key={h.id} style={{ ...card, padding:20, background:isActive?'#fdf8ec':'#fff' }}>
+              {isActive && <div style={{ display:'inline-block', fontSize:10, fontWeight:700, color:'#a9731b', background:'#fbf0d6', border:'1px solid #f0dca8', borderRadius:6, padding:'3px 8px', textTransform:'uppercase', letterSpacing:'0.06em', marginBottom:10 }}>{t.hhActiveNow||'Active Now'}</div>}
+              <div style={{ fontSize:17, fontWeight:700, color:'#2b1d14', marginBottom:4 }}>{h.name}</div>
+              <div className="display" style={{ fontSize:32, fontWeight:600, color:'#2b1d14', marginBottom:10 }}>-{h.discount}%</div>
+              <div style={{ fontSize:13, color:'#7a6553', marginBottom:4 }}>{h.start_time} – {h.end_time}</div>
+              <div style={{ fontSize:12, color:'#a8957f', marginBottom:18 }}>{h.days.split(',').map(d=>DAY_NAMES[Number(d)]).join(', ')}</div>
               <div style={{ display:'flex', gap:8 }}>
-                <button className="touch" onClick={async()=>{ await api('toggleHappyHour',h.id,!h.active); load() }} style={{ flex:1, padding:'11px', borderRadius:10, cursor:'pointer', fontFamily:'inherit', fontSize:13, fontWeight:600, border:'1px solid #e2e8f0', background:h.active?'#fef2f2':'#f0fdf4', color:h.active?'#ef4444':'#16a34a' }}>
+                <button className="touch" onClick={async()=>{ await api('toggleHappyHour',h.id,!h.active); load() }} style={{ flex:1, padding:'11px', borderRadius:10, cursor:'pointer', fontFamily:'inherit', fontSize:13, fontWeight:600, border:'1px solid #ece1d1', background:h.active?'#fcf1ec':'#f0f5ec', color:h.active?'#c2532f':'#4f7d47' }}>
                   {h.active?(t.hhDisable||'Disable'):(t.hhEnable||'Enable')}
                 </button>
-                <button className="touch" onClick={async()=>{ if(window.confirm(t.hhDeleteConfirm||'Delete?')){ await api('deleteHappyHour',h.id); load() } }} style={{ padding:'11px 16px', borderRadius:10, border:'1px solid #fecaca', background:'#fff', color:'#ef4444', cursor:'pointer', fontSize:13, fontWeight:600, fontFamily:'inherit' }}>
+                <button className="touch" onClick={async()=>{ if(window.confirm(t.hhDeleteConfirm||'Delete?')){ await api('deleteHappyHour',h.id); load() } }} style={{ padding:'11px 16px', borderRadius:10, border:'1px solid #f2d0c3', background:'#fff', color:'#c2532f', cursor:'pointer', fontSize:13, fontWeight:600, fontFamily:'inherit' }}>
                   {t.hhDelete||'Delete'}
                 </button>
               </div>
@@ -1066,16 +1066,16 @@ function Variants({ t }) {
         </div>
       </div>
       {!Object.keys(grouped).length ? (
-        <div style={{ ...card, padding:40, textAlign:'center', color:'#94a3b8', fontSize:15 }}>{t.noVariants||'No variants yet.'}</div>
+        <div style={{ ...card, padding:40, textAlign:'center', color:'#a8957f', fontSize:15 }}>{t.noVariants||'No variants yet.'}</div>
       ) : Object.entries(grouped).map(([productName,vars]) => (
         <div key={productName} style={{ ...card, overflow:'hidden', marginBottom:12 }}>
-          <div style={{ padding:'14px 20px', borderBottom:'1px solid #f1f5f9', fontSize:14, fontWeight:700, color:'#0f172a' }}>{productName}</div>
+          <div style={{ padding:'14px 20px', borderBottom:'1px solid #f5eee4', fontSize:14, fontWeight:700, color:'#2b1d14' }}>{productName}</div>
           <div style={{ padding:14, display:'flex', gap:8, flexWrap:'wrap' }}>
             {vars.map(v => (
-              <div key={v.id} style={{ display:'flex', alignItems:'center', gap:10, padding:'10px 16px', background:'#f8fafc', borderRadius:10, border:'1px solid #e2e8f0' }}>
-                <span style={{ fontSize:14, fontWeight:600, color:'#0f172a' }}>{v.name}</span>
-                {v.price_diff!==0 && <span style={{ fontSize:12, color:v.price_diff>0?'#16a34a':'#ef4444', fontWeight:600 }}>{v.price_diff>0?'+':''}€{Number(v.price_diff).toFixed(2)}</span>}
-                <button className="touch" onClick={async()=>{ await api('deleteVariant',v.id); api('getAllVariants').then(vv=>vv&&setVariants(vv)) }} style={{ width:24, height:24, borderRadius:'50%', background:'#fef2f2', border:'1px solid #fecaca', color:'#ef4444', cursor:'pointer', fontSize:14, display:'flex', alignItems:'center', justifyContent:'center' }}>×</button>
+              <div key={v.id} style={{ display:'flex', alignItems:'center', gap:10, padding:'10px 16px', background:'#fbf7f1', borderRadius:10, border:'1px solid #ece1d1' }}>
+                <span style={{ fontSize:14, fontWeight:600, color:'#2b1d14' }}>{v.name}</span>
+                {v.price_diff!==0 && <span style={{ fontSize:12, color:v.price_diff>0?'#4f7d47':'#c2532f', fontWeight:600 }}>{v.price_diff>0?'+':''}€{Number(v.price_diff).toFixed(2)}</span>}
+                <button className="touch" onClick={async()=>{ await api('deleteVariant',v.id); api('getAllVariants').then(vv=>vv&&setVariants(vv)) }} style={{ width:24, height:24, borderRadius:'50%', background:'#fcf1ec', border:'1px solid #f2d0c3', color:'#c2532f', cursor:'pointer', fontSize:14, display:'flex', alignItems:'center', justifyContent:'center' }}>×</button>
               </div>
             ))}
           </div>
@@ -1156,15 +1156,15 @@ function Purchases({ t }) {
           { label:'Furnitorë',           value:summary.total_suppliers                              },
         ].map(s => (
           <div key={s.label} style={{ ...card, padding:'20px 24px' }}>
-            <div style={{ fontSize:11, fontWeight:700, color:'#94a3b8', textTransform:'uppercase', letterSpacing:'0.1em', marginBottom:10 }}>{s.label}</div>
-            <div style={{ fontSize:32, fontWeight:900, color:'#0f172a', letterSpacing:'-1px' }}>{s.value}</div>
+            <div style={{ fontSize:11, fontWeight:700, color:'#a8957f', textTransform:'uppercase', letterSpacing:'0.1em', marginBottom:10 }}>{s.label}</div>
+            <div className="display" style={{ fontSize:34, fontWeight:600, color:'#2b1d14' }}>{s.value}</div>
           </div>
         ))}
       </div>
 
       {showForm && (
         <div style={{ ...card, padding:26, marginBottom:24 }}>
-          <div style={{ fontSize:16, fontWeight:700, color:'#0f172a', marginBottom:20 }}>Faturë e Re Blerje</div>
+          <div style={{ fontSize:16, fontWeight:700, color:'#2b1d14', marginBottom:20 }}>Faturë e Re Blerje</div>
           <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr 1fr', gap:16, marginBottom:20 }}>
             <div><span style={lbl}>Furnitori</span><input style={inp} value={form.supplier} placeholder="p.sh. Lavazza, Coca-Cola..." onChange={e=>setForm(f=>({...f,supplier:e.target.value}))} /></div>
             <div><span style={lbl}>Data</span><input style={inp} type="date" value={form.date} onChange={e=>setForm(f=>({...f,date:e.target.value}))} /></div>
@@ -1198,24 +1198,24 @@ function Purchases({ t }) {
                   </div>
                   <div>
                     {index===0 && <span style={lbl}>Total (€)</span>}
-                    <div style={{ ...inp, color:'#64748b', display:'flex', alignItems:'center' }}>€{Number(item.total||0).toFixed(2)}</div>
+                    <div style={{ ...inp, color:'#7a6553', display:'flex', alignItems:'center' }}>€{Number(item.total||0).toFixed(2)}</div>
                   </div>
                   <div style={{ paddingBottom:2 }}>
                     {index===0 && <span style={{ ...lbl, opacity:0 }}>X</span>}
                     {form.items.length > 1 && (
-                      <button className="touch" onClick={() => removeItem(index)} style={{ width:42, height:50, background:'#fef2f2', border:'1px solid #fecaca', borderRadius:10, color:'#ef4444', cursor:'pointer', fontSize:18, display:'flex', alignItems:'center', justifyContent:'center' }}>×</button>
+                      <button className="touch" onClick={() => removeItem(index)} style={{ width:42, height:50, background:'#fcf1ec', border:'1px solid #f2d0c3', borderRadius:10, color:'#c2532f', cursor:'pointer', fontSize:18, display:'flex', alignItems:'center', justifyContent:'center' }}>×</button>
                     )}
                   </div>
                 </div>
               ))}
             </div>
-            <button className="touch" onClick={addItem} style={{ marginTop:10, padding:'10px 18px', background:'#f8fafc', border:'1px dashed #e2e8f0', borderRadius:10, color:'#64748b', cursor:'pointer', fontSize:13, fontWeight:600, fontFamily:'inherit' }}>
+            <button className="touch" onClick={addItem} style={{ marginTop:10, padding:'10px 18px', background:'#fbf7f1', border:'1px dashed #ece1d1', borderRadius:10, color:'#7a6553', cursor:'pointer', fontSize:13, fontWeight:600, fontFamily:'inherit' }}>
               + Shto produkt tjetër
             </button>
           </div>
-          <div style={{ display:'flex', justifyContent:'flex-end', alignItems:'center', gap:16, padding:'14px 0', borderTop:'1px solid #f1f5f9', marginBottom:16 }}>
-            <span style={{ fontSize:14, color:'#94a3b8', fontWeight:600, textTransform:'uppercase', letterSpacing:'0.08em' }}>Total</span>
-            <span style={{ fontSize:28, fontWeight:900, color:'#0f172a', letterSpacing:'-0.5px' }}>€{formTotal.toFixed(2)}</span>
+          <div style={{ display:'flex', justifyContent:'flex-end', alignItems:'center', gap:16, padding:'14px 0', borderTop:'1px solid #f5eee4', marginBottom:16 }}>
+            <span style={{ fontSize:14, color:'#a8957f', fontWeight:600, textTransform:'uppercase', letterSpacing:'0.08em' }}>Total</span>
+            <span className="display" style={{ fontSize:30, fontWeight:600, color:'#2b1d14' }}>€{formTotal.toFixed(2)}</span>
           </div>
           <div style={{ display:'flex', gap:12 }}>
             <Btn onClick={handleSubmit}>Ruaj Faturën</Btn>
@@ -1225,20 +1225,20 @@ function Purchases({ t }) {
       )}
 
       <div style={{ ...card, overflow:'hidden' }}>
-        <div style={{ padding:'16px 20px', borderBottom:'1px solid #f1f5f9', fontSize:14, fontWeight:700, color:'#0f172a' }}>Faturat e Blerjes</div>
+        <div style={{ padding:'16px 20px', borderBottom:'1px solid #f5eee4', fontSize:14, fontWeight:700, color:'#2b1d14' }}>Faturat e Blerjes</div>
         {!invoices.length ? (
-          <div style={{ padding:40, textAlign:'center', color:'#94a3b8', fontSize:15 }}>Asnjë faturë blerje ende</div>
+          <div style={{ padding:40, textAlign:'center', color:'#a8957f', fontSize:15 }}>Asnjë faturë blerje ende</div>
         ) : (
           <table style={{ width:'100%', borderCollapse:'collapse' }}>
             <THead cols={['Data','Furnitori','Artikuj','Total','Shënim','']} />
             <tbody>
               {invoices.map(inv => (
                 <TRow key={inv.id}>
-                  <td style={{ padding:'14px 20px', fontSize:13, color:'#94a3b8', fontFamily:'monospace' }}>{inv.date}</td>
-                  <td style={{ padding:'14px 20px', fontSize:15, fontWeight:600, color:'#0f172a' }}>{inv.supplier}</td>
-                  <td style={{ padding:'14px 20px', fontSize:14, color:'#64748b' }}>{inv.item_count} produkt{inv.item_count!==1?'e':''}</td>
-                  <td style={{ padding:'14px 20px', fontSize:15, fontWeight:700, color:'#0f172a' }}>€{Number(inv.total).toFixed(2)}</td>
-                  <td style={{ padding:'14px 20px', fontSize:13, color:'#94a3b8' }}>{inv.note||'—'}</td>
+                  <td style={{ padding:'14px 20px', fontSize:13, color:'#a8957f', fontFamily:'monospace' }}>{inv.date}</td>
+                  <td style={{ padding:'14px 20px', fontSize:15, fontWeight:600, color:'#2b1d14' }}>{inv.supplier}</td>
+                  <td style={{ padding:'14px 20px', fontSize:14, color:'#7a6553' }}>{inv.item_count} produkt{inv.item_count!==1?'e':''}</td>
+                  <td style={{ padding:'14px 20px', fontSize:15, fontWeight:700, color:'#2b1d14' }}>€{Number(inv.total).toFixed(2)}</td>
+                  <td style={{ padding:'14px 20px', fontSize:13, color:'#a8957f' }}>{inv.note||'—'}</td>
                   <td style={{ padding:'14px 20px' }}>
                     <div style={{ display:'flex', gap:8 }}>
                       <Btn variant="secondary" onClick={() => loadView(inv.id)} style={{ padding:'8px 14px', fontSize:13 }}>Shiko</Btn>
@@ -1257,29 +1257,29 @@ function Purchases({ t }) {
           <div style={{ background:'#fff', borderRadius:20, padding:'28px 26px', width:'100%', maxWidth:600, boxShadow:'0 32px 64px rgba(0,0,0,0.3)', maxHeight:'85vh', overflowY:'auto' }}>
             <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start', marginBottom:20 }}>
               <div>
-                <div style={{ fontSize:18, fontWeight:800, color:'#0f172a', marginBottom:4 }}>Faturë Blerje — {viewData.supplier}</div>
-                <div style={{ fontSize:13, color:'#94a3b8' }}>{viewData.date}{viewData.note?` · ${viewData.note}`:''}</div>
+                <div style={{ fontSize:18, fontWeight:800, color:'#2b1d14', marginBottom:4 }}>Faturë Blerje — {viewData.supplier}</div>
+                <div style={{ fontSize:13, color:'#a8957f' }}>{viewData.date}{viewData.note?` · ${viewData.note}`:''}</div>
               </div>
-              <button className="touch" onClick={() => setViewData(null)} style={{ width:32, height:32, borderRadius:8, background:'#f1f5f9', border:'none', cursor:'pointer', fontSize:16, color:'#64748b', display:'flex', alignItems:'center', justifyContent:'center' }}>×</button>
+              <button className="touch" onClick={() => setViewData(null)} style={{ width:32, height:32, borderRadius:8, background:'#f5eee4', border:'none', cursor:'pointer', fontSize:16, color:'#7a6553', display:'flex', alignItems:'center', justifyContent:'center' }}>×</button>
             </div>
             <table style={{ width:'100%', borderCollapse:'collapse', marginBottom:20 }}>
               <THead cols={['Produkti','Sasia','Njësia','Çmimi/Njësi','Total']} />
               <tbody>
                 {viewData.items?.map((item,i) => (
                   <TRow key={i}>
-                    <td style={{ padding:'12px 16px', fontSize:14, fontWeight:600, color:'#0f172a' }}>{item.product_name}</td>
-                    <td style={{ padding:'12px 16px', fontSize:14, color:'#64748b' }}>{item.quantity}</td>
-                    <td style={{ padding:'12px 16px', fontSize:14, color:'#64748b' }}>{item.unit}</td>
-                    <td style={{ padding:'12px 16px', fontSize:14, color:'#64748b' }}>€{Number(item.unit_price).toFixed(2)}</td>
-                    <td style={{ padding:'12px 16px', fontSize:14, fontWeight:700, color:'#0f172a' }}>€{Number(item.total).toFixed(2)}</td>
+                    <td style={{ padding:'12px 16px', fontSize:14, fontWeight:600, color:'#2b1d14' }}>{item.product_name}</td>
+                    <td style={{ padding:'12px 16px', fontSize:14, color:'#7a6553' }}>{item.quantity}</td>
+                    <td style={{ padding:'12px 16px', fontSize:14, color:'#7a6553' }}>{item.unit}</td>
+                    <td style={{ padding:'12px 16px', fontSize:14, color:'#7a6553' }}>€{Number(item.unit_price).toFixed(2)}</td>
+                    <td style={{ padding:'12px 16px', fontSize:14, fontWeight:700, color:'#2b1d14' }}>€{Number(item.total).toFixed(2)}</td>
                   </TRow>
                 ))}
               </tbody>
             </table>
-            <div style={{ display:'flex', justifyContent:'flex-end', padding:'14px 0', borderTop:'2px solid #0f172a' }}>
+            <div style={{ display:'flex', justifyContent:'flex-end', padding:'14px 0', borderTop:'2px solid #2b1d14' }}>
               <div style={{ display:'flex', gap:16, alignItems:'center' }}>
-                <span style={{ fontSize:14, color:'#94a3b8', fontWeight:600, textTransform:'uppercase', letterSpacing:'0.08em' }}>Total</span>
-                <span style={{ fontSize:26, fontWeight:900, color:'#0f172a' }}>€{Number(viewData.total).toFixed(2)}</span>
+                <span style={{ fontSize:14, color:'#a8957f', fontWeight:600, textTransform:'uppercase', letterSpacing:'0.08em' }}>Total</span>
+                <span className="display" style={{ fontSize:28, fontWeight:600, color:'#2b1d14' }}>€{Number(viewData.total).toFixed(2)}</span>
               </div>
             </div>
           </div>
@@ -1339,7 +1339,7 @@ function Settings({ t }) {
       <SectionHeader title={t.settings||'Settings'} />
       <div style={{ maxWidth:580, display:'flex', flexDirection:'column', gap:14 }}>
         <div style={{ ...card, padding:26 }}>
-          <div style={{ fontSize:15, fontWeight:700, color:'#0f172a', marginBottom:22 }}>{t.cafeConfig||'Café Configuration'}</div>
+          <div style={{ fontSize:15, fontWeight:700, color:'#2b1d14', marginBottom:22 }}>{t.cafeConfig||'Café Configuration'}</div>
           <div style={{ display:'flex', flexDirection:'column', gap:18 }}>
             {fields.map(f => (
               <div key={f.key}>
@@ -1357,8 +1357,8 @@ function Settings({ t }) {
               </select>
             </div>
           </div>
-          <div style={{ marginTop:22, paddingTop:20, borderTop:'1px solid #f1f5f9' }}>
-            <Btn onClick={handleSave} style={{ padding:'14px 32px', fontSize:15, background:saved?'#16a34a':'#0f172a' }}>
+          <div style={{ marginTop:22, paddingTop:20, borderTop:'1px solid #f5eee4' }}>
+            <Btn onClick={handleSave} style={{ padding:'14px 32px', fontSize:15, background:saved?'#4f7d47':'#2b1d14' }}>
               {saved?(t.saved||'Saved!'):(t.saveConfig||'Save Configuration')}
             </Btn>
           </div>
@@ -1366,7 +1366,7 @@ function Settings({ t }) {
         {hasBluetooth() && <TabletPrinterCard form={form} setForm={setForm} t={t} />}
         {getMode() !== 'local' && (
         <div style={{ ...card, padding:26 }}>
-          <div style={{ fontSize:15, fontWeight:700, color:'#0f172a', marginBottom:22 }}>
+          <div style={{ fontSize:15, fontWeight:700, color:'#2b1d14', marginBottom:22 }}>
             {getMode() === 'remote' ? 'Printeri i kompjuterit (PC)' : (t.printer||'Printer')}
           </div>
           <div style={{ display:'flex', flexDirection:'column', gap:18 }}>
@@ -1379,7 +1379,7 @@ function Settings({ t }) {
                 ))}
               </select>
               {printers.length === 0 && (
-                <div style={{ fontSize:12, color:'#dc2626', marginTop:6 }}>Nuk u gjet asnjë printer. Instaloni driver-in e printerit në Windows.</div>
+                <div style={{ fontSize:12, color:'#a9442a', marginTop:6 }}>Nuk u gjet asnjë printer. Instaloni driver-in e printerit në Windows.</div>
               )}
             </div>
             <div>
@@ -1397,53 +1397,53 @@ function Settings({ t }) {
               </select>
             </div>
           </div>
-          <div style={{ marginTop:22, paddingTop:20, borderTop:'1px solid #f1f5f9', display:'flex', alignItems:'center', gap:14, flexWrap:'wrap' }}>
-            <Btn onClick={handleTestPrint} style={{ padding:'14px 32px', fontSize:15, background:'#2563eb' }}>
+          <div style={{ marginTop:22, paddingTop:20, borderTop:'1px solid #f5eee4', display:'flex', alignItems:'center', gap:14, flexWrap:'wrap' }}>
+            <Btn onClick={handleTestPrint} style={{ padding:'14px 32px', fontSize:15, background:'#9a5b2a' }}>
               Printo test
             </Btn>
             {testMsg && (
-              <span style={{ fontSize:13, fontWeight:600, color: testMsg.ok===null ? '#64748b' : testMsg.ok ? '#16a34a' : '#dc2626' }}>{testMsg.text}</span>
+              <span style={{ fontSize:13, fontWeight:600, color: testMsg.ok===null ? '#7a6553' : testMsg.ok ? '#4f7d47' : '#a9442a' }}>{testMsg.text}</span>
             )}
           </div>
         </div>
         )}
         {server && (
           <div style={{ ...card, padding:26 }}>
-            <div style={{ fontSize:15, fontWeight:700, color:'#0f172a', marginBottom:10 }}>📱 {t.tabletsTitle||'Tablets'}</div>
+            <div style={{ fontSize:15, fontWeight:700, color:'#2b1d14', marginBottom:10 }}>📱 {t.tabletsTitle||'Tablets'}</div>
             {server.running ? (
               <>
-                <div style={{ fontSize:13, color:'#64748b', marginBottom:18, lineHeight:1.6 }}>
+                <div style={{ fontSize:13, color:'#7a6553', marginBottom:18, lineHeight:1.6 }}>
                   {t.tabletsDesc||'Android tablets on the same WiFi can connect to this computer. On the tablet choose “Connect to the computer” and enter:'}
                 </div>
                 <div style={{ display:'flex', gap:14, flexWrap:'wrap' }}>
                   <div style={{ flex:1, minWidth:200 }}>
                     <span style={lbl}>{t.tabletsAddress||'Address'}</span>
                     {(server.addresses.length ? server.addresses : ['—']).map(a => (
-                      <div key={a} style={{ fontSize:20, fontWeight:800, color:'#0f172a', fontFamily:'"DM Mono",monospace' }}>{a}</div>
+                      <div key={a} style={{ fontSize:20, fontWeight:800, color:'#2b1d14', fontFamily:'"DM Mono",monospace' }}>{a}</div>
                     ))}
                   </div>
                   <div style={{ flex:1, minWidth:160 }}>
                     <span style={lbl}>{t.tabletsCode||'Connection code'}</span>
-                    <div style={{ fontSize:24, fontWeight:800, color:'#2563eb', letterSpacing:'0.2em', fontFamily:'"DM Mono",monospace' }}>{server.code}</div>
+                    <div style={{ fontSize:24, fontWeight:800, color:'#9a5b2a', letterSpacing:'0.2em', fontFamily:'"DM Mono",monospace' }}>{server.code}</div>
                   </div>
                 </div>
-                <div style={{ marginTop:18, paddingTop:16, borderTop:'1px solid #f1f5f9', display:'flex', alignItems:'center', gap:14, flexWrap:'wrap' }}>
-                  <Btn onClick={handleNewCode} style={{ padding:'10px 20px', fontSize:13, background:'#64748b' }}>{t.tabletsNewCode||'New code'}</Btn>
-                  <span style={{ fontSize:12, color:'#94a3b8' }}>{t.tabletsFirewall||'If a tablet cannot connect, allow CaféPOS in Windows Firewall (private network).'}</span>
+                <div style={{ marginTop:18, paddingTop:16, borderTop:'1px solid #f5eee4', display:'flex', alignItems:'center', gap:14, flexWrap:'wrap' }}>
+                  <Btn onClick={handleNewCode} style={{ padding:'10px 20px', fontSize:13, background:'#7a6553' }}>{t.tabletsNewCode||'New code'}</Btn>
+                  <span style={{ fontSize:12, color:'#a8957f' }}>{t.tabletsFirewall||'If a tablet cannot connect, allow CaféPOS in Windows Firewall (private network).'}</span>
                 </div>
               </>
             ) : (
-              <div style={{ fontSize:13, color:'#dc2626' }}>{t.tabletsOff||'The tablet server is not running (port 3939 may be in use).'}</div>
+              <div style={{ fontSize:13, color:'#a9442a' }}>{t.tabletsOff||'The tablet server is not running (port 3939 may be in use).'}</div>
             )}
           </div>
         )}
         {getMode() === 'electron' && <BackupCard />}
-        <div style={{ ...card, padding:'16px 20px', background:'#f0fdf4', border:'1px solid #bbf7d0' }}>
-          <div style={{ fontSize:14, color:'#16a34a', fontWeight:600 }}>{t.dbConnected||'Database connected · Fully offline'}</div>
+        <div style={{ ...card, padding:'16px 20px', background:'#f0f5ec', border:'1px solid #d3e4cb' }}>
+          <div style={{ fontSize:14, color:'#4f7d47', fontWeight:600 }}>{t.dbConnected||'Database connected · Fully offline'}</div>
         </div>
         <div style={{ ...card, padding:'14px 20px', display:'flex', justifyContent:'space-between', alignItems:'center' }}>
-          <span style={{ fontSize:14, color:'#94a3b8' }}>CaféPOS</span>
-          <span style={{ fontSize:14, color:'#94a3b8', fontWeight:600 }}>v{version}</span>
+          <span style={{ fontSize:14, color:'#a8957f' }}>CaféPOS</span>
+          <span style={{ fontSize:14, color:'#a8957f', fontWeight:600 }}>v{version}</span>
         </div>
       </div>
     </div>
@@ -1504,8 +1504,8 @@ function BackupCard() {
   if (!info) return null
   return (
     <div style={{ ...card, padding:26 }}>
-      <div style={{ fontSize:15, fontWeight:700, color:'#0f172a', marginBottom:8 }}>💾 Backup i të dhënave</div>
-      <div style={{ fontSize:12, color:'#64748b', marginBottom:18, lineHeight:1.6 }}>
+      <div style={{ fontSize:15, fontWeight:700, color:'#2b1d14', marginBottom:8 }}>💾 Backup i të dhënave</div>
+      <div style={{ fontSize:12, color:'#7a6553', marginBottom:18, lineHeight:1.6 }}>
         Programi ruan vetë një kopje të databazës kur hapet, çdo orë (nëse ka ndryshime) dhe kur mbyllet. Mbahen të gjitha kopjet e 3 ditëve të fundit dhe një kopje për çdo ditë deri në 2 muaj.
         Për siguri më të madhe zgjidhni edhe një dosje në USB ose në Google Drive / OneDrive, që kopjet të mos jenë vetëm në këtë kompjuter.
       </div>
@@ -1513,7 +1513,7 @@ function BackupCard() {
       <div style={{ display:'flex', flexDirection:'column', gap:18 }}>
         <div>
           <span style={lbl}>Kopja e fundit</span>
-          <div style={{ fontSize:15, fontWeight:700, color: info.lastBackup ? '#0f172a' : '#dc2626' }}>
+          <div style={{ fontSize:15, fontWeight:700, color: info.lastBackup ? '#2b1d14' : '#a9442a' }}>
             {info.lastBackup ? fmtTime(info.lastBackup) : 'Ende asnjë kopje'}
           </div>
         </div>
@@ -1522,7 +1522,7 @@ function BackupCard() {
           <span style={lbl}>Dosja shtesë (USB / Google Drive / OneDrive)</span>
           {info.folder ? (
             <div style={{ display:'flex', gap:10, alignItems:'center', flexWrap:'wrap' }}>
-              <div style={{ flex:1, minWidth:200, fontSize:13, fontFamily:'"DM Mono",monospace', color:'#0f172a', wordBreak:'break-all' }}>{info.folder}</div>
+              <div style={{ flex:1, minWidth:200, fontSize:13, fontFamily:'"DM Mono",monospace', color:'#2b1d14', wordBreak:'break-all' }}>{info.folder}</div>
               <Btn variant="secondary" onClick={() => api('openBackupFolder', 'extra')} style={{ padding:'8px 14px', fontSize:12 }}>Hap</Btn>
               <Btn variant="secondary" onClick={chooseFolder} style={{ padding:'8px 14px', fontSize:12 }}>Ndrysho</Btn>
               <Btn variant="secondary" onClick={clearFolder} style={{ padding:'8px 14px', fontSize:12 }}>Hiq</Btn>
@@ -1531,7 +1531,7 @@ function BackupCard() {
             <Btn variant="secondary" onClick={chooseFolder} style={{ padding:'10px 18px', fontSize:13 }}>Zgjidh dosjen…</Btn>
           )}
           {info.folder && info.lastExtraError && (
-            <div style={{ fontSize:12, color:'#dc2626', marginTop:6 }}>Kopja e fundit nuk u ruajt në këtë dosje (ndoshta USB nuk është futur): {info.lastExtraError}</div>
+            <div style={{ fontSize:12, color:'#a9442a', marginTop:6 }}>Kopja e fundit nuk u ruajt në këtë dosje (ndoshta USB nuk është futur): {info.lastExtraError}</div>
           )}
         </div>
 
@@ -1549,10 +1549,10 @@ function BackupCard() {
         </div>
       </div>
 
-      <div style={{ marginTop:22, paddingTop:20, borderTop:'1px solid #f1f5f9', display:'flex', alignItems:'center', gap:14, flexWrap:'wrap' }}>
+      <div style={{ marginTop:22, paddingTop:20, borderTop:'1px solid #f5eee4', display:'flex', alignItems:'center', gap:14, flexWrap:'wrap' }}>
         <Btn onClick={doNow} style={{ padding:'12px 24px', fontSize:14, opacity: busy ? 0.6 : 1 }}>Ruaj kopje tani</Btn>
         <Btn variant="secondary" onClick={() => api('openBackupFolder', 'local')} style={{ padding:'12px 18px', fontSize:13 }}>Hap dosjen e kopjeve</Btn>
-        {msg && <span style={{ fontSize:13, fontWeight:600, color: msg.ok===null ? '#64748b' : msg.ok ? '#16a34a' : '#dc2626' }}>{msg.text}</span>}
+        {msg && <span style={{ fontSize:13, fontWeight:600, color: msg.ok===null ? '#7a6553' : msg.ok ? '#4f7d47' : '#a9442a' }}>{msg.text}</span>}
       </div>
     </div>
   )
@@ -1595,8 +1595,8 @@ function TabletPrinterCard({ form, setForm, t }) {
   const useBt = isLocal || cfg.target === 'bluetooth'
   return (
     <div style={{ ...card, padding:26 }}>
-      <div style={{ fontSize:15, fontWeight:700, color:'#0f172a', marginBottom:8 }}>🖨️ Printeri i tabletit (Bluetooth)</div>
-      <div style={{ fontSize:12, color:'#64748b', marginBottom:18, lineHeight:1.6 }}>
+      <div style={{ fontSize:15, fontWeight:700, color:'#2b1d14', marginBottom:8 }}>🖨️ Printeri i tabletit (Bluetooth)</div>
+      <div style={{ fontSize:12, color:'#7a6553', marginBottom:18, lineHeight:1.6 }}>
         Ky cilësim vlen vetëm për këtë tablet. Printeri duhet të çiftohet më parë te Cilësimet e tabletit → Bluetooth.
       </div>
       <div style={{ display:'flex', flexDirection:'column', gap:18 }}>
@@ -1638,9 +1638,9 @@ function TabletPrinterCard({ form, setForm, t }) {
         )}
       </div>
       {useBt && (
-        <div style={{ marginTop:22, paddingTop:20, borderTop:'1px solid #f1f5f9', display:'flex', alignItems:'center', gap:14, flexWrap:'wrap' }}>
-          <Btn onClick={test} style={{ padding:'14px 32px', fontSize:15, background:'#2563eb', opacity: busy ? 0.6 : 1 }}>Printo test</Btn>
-          {msg && <span style={{ fontSize:13, fontWeight:600, color: msg.ok===null ? '#64748b' : msg.ok ? '#16a34a' : '#dc2626' }}>{msg.text}</span>}
+        <div style={{ marginTop:22, paddingTop:20, borderTop:'1px solid #f5eee4', display:'flex', alignItems:'center', gap:14, flexWrap:'wrap' }}>
+          <Btn onClick={test} style={{ padding:'14px 32px', fontSize:15, background:'#9a5b2a', opacity: busy ? 0.6 : 1 }}>Printo test</Btn>
+          {msg && <span style={{ fontSize:13, fontWeight:600, color: msg.ok===null ? '#7a6553' : msg.ok ? '#4f7d47' : '#a9442a' }}>{msg.text}</span>}
         </div>
       )}
     </div>
