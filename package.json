@@ -13,6 +13,8 @@
     "dist:all": "npm run dist:en && npm run dist:sq",
     "build:android": "cross-env VITE_LANG=sq vite build --outDir dist/android && cap sync android",
     "android:open": "cap open android",
+    "licenses:app": "electron tools/license-manager/app/main.js",
+    "licenses:build": "electron-builder --config electron-builder.licenses.js --publish never",
     "licenses": "node tools/license-manager/server.js"
   },
   "keywords": [],

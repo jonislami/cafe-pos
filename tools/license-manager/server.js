@@ -24,12 +24,8 @@ const DIR       = process.env.CAFEPOS_LICENSE_DIR || path.join(os.homedir(), '.c
 const KEY_PATH  = process.env.CAFEPOS_PRIVATE_KEY || path.join(DIR, 'private.pem')
 const DATA_PATH = path.join(DIR, 'clients.json')
 
-if (!fs.existsSync(KEY_PATH)) {
-  console.error(`Nuk u gjet çelësi privat: ${KEY_PATH}`)
-  console.error('Pa të nuk mund të krijohen licenca. Rikthe skedarin nga kopja rezervë.')
-  process.exit(1)
-}
-const privateKey = crypto.createPrivateKey(fs.readFileSync(KEY_PATH))
+let privateKey = null
+let port = PORT
 const TOKEN = crypto.randomBytes(16).toString('hex')
 
 // ── Të dhënat ──────────────────────────────────────────────────────
@@ -195,7 +191,7 @@ async function handle(req, res) {
 
   // Vetëm nga ky kompjuter dhe me adresën tonë (mbrojtje nga faqe të tjera në shfletues)
   const host = String(req.headers.host || '')
-  if (host !== `127.0.0.1:${PORT}` && host !== `localhost:${PORT}`) return send(res, 403, { error: 'Forbidden' })
+  if (host !== `127.0.0.1:${port}` && host !== `localhost:${port}`) return send(res, 403, { error: 'Forbidden' })
 
   if (req.method === 'GET' && url.pathname === '/') {
     const html = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8').replace('__TOKEN__', TOKEN)
@@ -217,6 +213,9 @@ async function handle(req, res) {
 
   // GET /api/state
   if (req.method === 'GET' && parts[1] === 'state') return send(res, 200, view(data))
+
+  // GET /api/github — a mund të publikohen ndalimet nga ky kompjuter
+  if (req.method === 'GET' && parts[1] === 'github') return send(res, 200, await githubStatus())
 
   // POST /api/clients — klient i ri + çelësi i parë
   if (req.method === 'POST' && parts[1] === 'clients' && parts.length === 2) {
@@ -301,20 +300,49 @@ const server = http.createServer((req, res) => {
   handle(req, res).catch(e => send(res, 400, { error: e.message || String(e) }))
 })
 
-server.listen(PORT, '127.0.0.1', () => {
-  const url = `http://127.0.0.1:${PORT}/`
-  console.log('')
-  console.log('Paneli i licencave CaféPOS po punon.')
-  console.log(`Hape në shfletues: ${url}`)
-  console.log(`Të dhënat: ${DATA_PATH}`)
-  console.log('Mbylle me Ctrl+C.')
-  if (!process.env.CAFEPOS_LM_NO_OPEN) {
-    if (process.platform === 'win32') exec(`start "" "${url}"`)
-    else exec(`xdg-open "${url}" || open "${url}"`)
+// Nis panelin. listenPort 0 = çdo portë e lirë (programi desktop).
+function start({ listenPort = PORT, open = false } = {}) {
+  if (!fs.existsSync(KEY_PATH)) {
+    return Promise.reject(new Error(`Nuk u gjet çelësi privat:
+${KEY_PATH}
+
+Pa të nuk mund të krijohen licenca. Rikthe skedarin nga kopja rezervë.`))
   }
-})
-server.on('error', e => {
-  if (e.code === 'EADDRINUSE') console.error(`Porta ${PORT} është e zënë: paneli ndoshta është hapur tashmë.`)
-  else console.error(e)
-  process.exit(1)
-})
+  privateKey = crypto.createPrivateKey(fs.readFileSync(KEY_PATH))
+  return new Promise((resolve, reject) => {
+    server.once('error', e => reject(e.code === 'EADDRINUSE'
+      ? new Error(`Porta ${listenPort} është e zënë: paneli ndoshta është hapur tashmë.`) : e))
+    server.listen(listenPort, '127.0.0.1', () => {
+      port = server.address().port
+      const url = `http://127.0.0.1:${port}/`
+      if (open) {
+        if (process.platform === 'win32') exec(`start "" "${url}"`)
+        else exec(`xdg-open "${url}" || open "${url}"`)
+      }
+      resolve(url)
+    })
+  })
+}
+
+// Kontrollon nëse `gh` është instaluar dhe i lidhur me GitHub (për ndalimet)
+function githubStatus() {
+  if (process.env.CAFEPOS_LM_DRY) return Promise.resolve({ ok: true })
+  return gh(['auth', 'status']).then(() => ({ ok: true }), e => ({
+    ok: false,
+    error: /ENOENT|not recognized|not found/i.test(e.message)
+      ? 'Programi "gh" (GitHub CLI) nuk është instaluar në këtë kompjuter.'
+      : 'GitHub CLI nuk është i lidhur. Hapni terminalin dhe shkruani: gh auth login',
+  }))
+}
+
+module.exports = { start, githubStatus, DATA_PATH }
+
+if (require.main === module) {
+  start({ open: !process.env.CAFEPOS_LM_NO_OPEN }).then(url => {
+    console.log('')
+    console.log('Paneli i licencave CaféPOS po punon.')
+    console.log(`Hape në shfletues: ${url}`)
+    console.log(`Të dhënat: ${DATA_PATH}`)
+    console.log('Mbylle me Ctrl+C.')
+  }, e => { console.error(e.message); process.exit(1) })
+}

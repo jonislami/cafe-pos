@@ -7,3 +7,5 @@ build/
 # New: Add these to ignore the installers and build artifacts
 release/
 *.exe"release/*.exe" 
+
+release-licenses/

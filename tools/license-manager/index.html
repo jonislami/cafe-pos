@@ -85,6 +85,7 @@
 
 <main>
   <div class="stats" id="stats"></div>
+  <div id="github"></div>
   <div id="publish"></div>
   <div class="bar">
     <input type="search" id="q" placeholder="Kërko klient, telefon, shënim...">
@@ -275,6 +276,7 @@ function showKey(id, title) {
       <button onclick="closeDlg()">Mbyll</button>
       <div style="display:flex; gap:8px">
         <a href="https://wa.me/${phone}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener"><button>WhatsApp</button></a>
+        <a href="viber://forward?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener"><button>Viber</button></a>
         <button class="primary" onclick="copy(${id})">Kopjo çelësin</button>
       </div>
     </div>`)
@@ -304,7 +306,7 @@ async function extend(id) {
 
 async function stop(id) {
   const c = find(id)
-  if (!confirm(`Të ndalohet licenca e "${c.name}"?\n\nProgrami te klienti do të ndalet herën e parë që lidhet me internetin (brenda pak orësh). Mund ta riktheni më vonë.`)) return
+  if (!confirm(`Të ndalohet licenca e "${c.name}"?\n\nProgrami te klienti ndalet brenda rreth 5–10 minutash, kur ka internet. Mund ta riktheni më vonë.`)) return
   try {
     state = await api('POST', `clients/${id}/stop`)
     render()
@@ -366,7 +368,17 @@ async function del(id) {
   catch(e) { $('#dErr').textContent = e.message }
 }
 
+async function checkGithub() {
+  try {
+    const g = await api('GET', 'github')
+    $('#github').innerHTML = g.ok ? '' :
+      `<div class="publish pending">⚠ Ndalimet nuk mund të publikohen nga ky kompjuter: ${esc(g.error)}</div>`
+  } catch(e) {}
+}
+
 refresh()
+checkGithub()
+window.addEventListener('focus', refresh)
 </script>
 </body>
 </html>
