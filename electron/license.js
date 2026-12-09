@@ -146,11 +146,31 @@ function revokedCachePath() {
   return path.join(path.dirname(getLicensePath()), 'revoked.json')
 }
 
-function loadRevoked() {
+// Teksti që nënshkruhet nga paneli i licencave (njësoj te license-web.js dhe paneli)
+function listMessage(revoked, expiry) {
+  return 'CPLIST1\n' + [...revoked].sort().join(',') + '\n' +
+    Object.keys(expiry).sort().map(h => h + '=' + expiry[h]).join(',')
+}
+
+function verifyList(data) {
+  try {
+    if (!data.sig) return false
+    return crypto.verify(null, Buffer.from(listMessage(data.revoked || [], data.expiry || {}), 'utf8'),
+                         PUBLIC_KEY, Buffer.from(data.sig, 'base64'))
+  } catch(e) { return false }
+}
+
+// { revoked:Set, expiry:{hash:date}, signed:bool }
+function loadList() {
   try {
     const data = JSON.parse(fs.readFileSync(revokedCachePath(), 'utf8'))
-    return new Set(Array.isArray(data.revoked) ? data.revoked : [])
-  } catch(e) { return new Set() }
+    const expiry = data.expiry && typeof data.expiry === 'object' ? data.expiry : {}
+    return {
+      revoked: new Set(Array.isArray(data.revoked) ? data.revoked : []),
+      expiry,
+      signed: verifyList({ revoked: data.revoked || [], expiry, sig: data.sig }),
+    }
+  } catch(e) { return { revoked: new Set(), expiry: {}, signed: false } }
 }
 
 async function refreshRevoked() {
@@ -162,14 +182,25 @@ async function refreshRevoked() {
     if (!res.ok) return false
     const data = await res.json()
     if (!Array.isArray(data.revoked)) return false
-    fs.writeFileSync(revokedCachePath(), JSON.stringify({ revoked: data.revoked, fetched: new Date().toISOString() }))
+    fs.writeFileSync(revokedCachePath(), JSON.stringify({
+      revoked: data.revoked, expiry: data.expiry || {}, sig: data.sig || null, fetched: new Date().toISOString(),
+    }))
     return true
   } catch(e) { return false }   // pa internet: mbetet kopja e fundit
 }
 
+// Ndalimi dhe afati i ndryshuar nga ofruesi (pa çelës të ri).
+// Zgjatja pranohet vetëm nga lista e nënshkruar; shkurtimi pranohet gjithmonë.
 function applyRevocation(keyStr, result) {
-  if (result.valid && loadRevoked().has(keyHash(keyStr))) {
+  if (!result.customer) return result          // çelës i pavlefshëm
+  const list = loadList()
+  const h = keyHash(keyStr)
+  if (list.revoked.has(h)) {
     return { valid: false, revoked: true, reason: 'Licenca është ndaluar nga ofruesi', customer: result.customer, expiry: result.expiry }
+  }
+  const ov = list.expiry[h]
+  if (ov && DATE_RE.test(ov) && ov !== result.expiry && (list.signed || ov < result.expiry)) {
+    return { ...expiryResult(result.customer, ov), keyExpiry: result.expiry, changedOnline: true }
   }
   return result
 }
@@ -221,4 +252,4 @@ function getLicenseInfo() {
   } catch(e) { return null }
 }
 
-module.exports = { validateKey, saveLicense, checkLicense, getLicenseInfo, refreshRevoked, keyHash, base32Encode, formatKey, KEY_PREFIX, LIFETIME }
+module.exports = { listMessage, validateKey, saveLicense, checkLicense, getLicenseInfo, refreshRevoked, keyHash, base32Encode, formatKey, KEY_PREFIX, LIFETIME }

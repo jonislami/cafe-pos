@@ -107,8 +107,30 @@ function keyHash(keyStr) {
   return toHexStr(sha256(new TextEncoder().encode(clean)))
 }
 
-function loadRevoked() {
-  try { return new Set(JSON.parse(localStorage.getItem(REVOKED_KEY) || '[]')) } catch(e) { return new Set() }
+// Teksti që nënshkruhet nga paneli i licencave (njësoj si electron/license.js)
+function listMessage(revoked, expiry) {
+  return 'CPLIST1\n' + [...revoked].sort().join(',') + '\n' +
+    Object.keys(expiry).sort().map(h => h + '=' + expiry[h]).join(',')
+}
+
+function verifyList(revoked, expiry, sig) {
+  try {
+    if (!sig) return false
+    const sigBytes = Uint8Array.from(atob(sig), c => c.charCodeAt(0))
+    return ed25519.verify(sigBytes, new TextEncoder().encode(listMessage(revoked, expiry)), PUBLIC_KEY)
+  } catch(e) { return false }
+}
+
+// { revoked:Set, expiry:{hash:date}, signed:bool }
+// (versionet e vjetra ruanin vetëm listën e ndalimeve si varg)
+function loadList() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(REVOKED_KEY) || '[]')
+    const data = Array.isArray(raw) ? { revoked: raw } : raw
+    const revoked = Array.isArray(data.revoked) ? data.revoked : []
+    const expiry  = data.expiry && typeof data.expiry === 'object' ? data.expiry : {}
+    return { revoked: new Set(revoked), expiry, signed: verifyList(revoked, expiry, data.sig) }
+  } catch(e) { return { revoked: new Set(), expiry: {}, signed: false } }
 }
 
 export async function refreshRevoked() {
@@ -120,16 +142,25 @@ export async function refreshRevoked() {
     if (!res.ok) return false
     const data = await res.json()
     if (!Array.isArray(data.revoked)) return false
-    localStorage.setItem(REVOKED_KEY, JSON.stringify(data.revoked))
+    localStorage.setItem(REVOKED_KEY, JSON.stringify({ revoked: data.revoked, expiry: data.expiry || {}, sig: data.sig || null }))
     // njofto programin që ta rikontrollojë licencën menjëherë
     window.dispatchEvent(new CustomEvent('cafepos-license-changed'))
     return true
   } catch(e) { return false }
 }
 
+// Ndalimi dhe afati i ndryshuar nga ofruesi (pa çelës të ri).
+// Zgjatja pranohet vetëm nga lista e nënshkruar; shkurtimi pranohet gjithmonë.
 function applyRevocation(keyStr, result) {
-  if (result.valid && loadRevoked().has(keyHash(keyStr))) {
+  if (!result.customer) return result
+  const list = loadList()
+  const h = keyHash(keyStr)
+  if (list.revoked.has(h)) {
     return { valid: false, revoked: true, reason: 'Licenca është ndaluar nga ofruesi', customer: result.customer, expiry: result.expiry }
+  }
+  const ov = list.expiry[h]
+  if (ov && DATE_RE.test(ov) && ov !== result.expiry && (list.signed || ov < result.expiry)) {
+    return { ...expiryResult(result.customer, ov), keyExpiry: result.expiry, changedOnline: true }
   }
   return result
 }

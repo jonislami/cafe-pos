@@ -14,7 +14,7 @@ const fs     = require('fs')
 const path   = require('path')
 const os     = require('os')
 const { execFile, exec } = require('child_process')
-const { validateKey, keyHash, base32Encode, formatKey, KEY_PREFIX, LIFETIME } = require('../../electron/license')
+const { validateKey, keyHash, base32Encode, formatKey, listMessage, KEY_PREFIX, LIFETIME } = require('../../electron/license')
 
 const REPO         = 'jonislami/cafe-pos'
 const REVOKED_PATH = 'licenses/revoked.json'
@@ -73,6 +73,11 @@ function currentKey(c) {
   return c.keys[c.keys.length - 1] || null
 }
 
+// Afati që vlen: i ndryshuar nga paneli (online) ose ai brenda çelësit
+function effectiveExpiry(c) {
+  return c.expiryOverride || currentKey(c)?.expiry || null
+}
+
 function resolveExpiry(body, from) {
   if (body.lifetime) return LIFETIME
   if (body.date) {
@@ -100,7 +105,21 @@ function revokedHashes(data) {
   return [...set].sort()
 }
 
+// Afatet e ndryshuara: vlejnë për të gjithë çelësat e klientit
+function expiryMap(data) {
+  const map = {}
+  for (const c of data.clients) {
+    if (!c.expiryOverride) continue
+    for (const k of c.keys) map[keyHash(k.key)] = c.expiryOverride
+  }
+  return map
+}
+
 function pendingPublish(data) {
+  const msg = listMessage(revokedHashes(data), expiryMap(data))
+  if (data.publishedMsg) return msg !== data.publishedMsg
+  if (Object.keys(expiryMap(data)).length) return true
+  // versioni i vjetër i panelit ruante vetëm ndalimet
   const now = revokedHashes(data)
   const pub = [...(data.published || [])].sort()
   return now.length !== pub.length || now.some((h, i) => h !== pub[i])
@@ -113,7 +132,7 @@ function view(data) {
     lastPublished: data.lastPublished || null,
     clients: data.clients.map(c => {
       const k = currentKey(c)
-      const expiry = k?.expiry || null
+      const expiry = effectiveExpiry(c)
       let status = 'active'
       if (c.stopped) status = 'stopped'
       else if (!expiry || expiry < t) status = 'expired'
@@ -123,7 +142,9 @@ function view(data) {
       }
       const daysLeft = expiry && expiry !== LIFETIME
         ? Math.ceil((new Date(expiry) - new Date(t)) / 86400000) : null
-      return { ...c, key: k?.key || '', expiry, status, daysLeft, lifetime: expiry === LIFETIME }
+      return { ...c, key: k?.key || '', expiry, keyExpiry: k?.expiry || null,
+               changedOnline: !!c.expiryOverride && c.expiryOverride !== k?.expiry,
+               status, daysLeft, lifetime: expiry === LIFETIME }
     }),
   }
 }
@@ -141,10 +162,19 @@ function gh(args, input) {
 
 async function publish(data) {
   const hashes = revokedHashes(data)
-  if (process.env.CAFEPOS_LM_DRY) {   // vetëm për prova: mos shkruaj në GitHub
-    data.published = hashes; data.lastPublished = new Date().toISOString(); save(data); return
+  const expiry = expiryMap(data)
+  const msg = listMessage(hashes, expiry)
+  // nënshkrimi: programet pranojnë zgjatjen vetëm nga lista e nënshkruar me çelësin tonë
+  const sig = crypto.sign(null, Buffer.from(msg, 'utf8'), privateKey).toString('base64')
+  const done = () => {
+    data.published = hashes; data.publishedMsg = msg
+    data.lastPublished = new Date().toISOString(); save(data)
   }
-  const content = JSON.stringify({ revoked: hashes }, null, 2) + '\n'
+  if (process.env.CAFEPOS_LM_DRY) {   // vetëm për prova: mos shkruaj në GitHub
+    data.lastDryContent = { revoked: hashes, expiry, sig }
+    return done()
+  }
+  const content = JSON.stringify({ revoked: hashes, expiry, sig }, null, 2) + '\n'
 
   let sha
   try {
@@ -152,15 +182,12 @@ async function publish(data) {
   } catch(e) { sha = undefined }   // skedari s'ekziston ende
 
   const body = {
-    message: `Licencat: përditëso listën e ndalimeve (${hashes.length})`,
+    message: `Licencat: përditëso listën (${hashes.length} ndalime, ${Object.keys(expiry).length} afate)`,
     content: Buffer.from(content).toString('base64'),
     ...(sha ? { sha } : {}),
   }
   await gh(['api', '-X', 'PUT', `repos/${REPO}/contents/${REVOKED_PATH}`, '--input', '-'], JSON.stringify(body))
-
-  data.published = hashes
-  data.lastPublished = new Date().toISOString()
-  save(data)
+  done()
 }
 
 // ── HTTP ───────────────────────────────────────────────────────────
@@ -250,11 +277,17 @@ async function handle(req, res) {
     const action = parts[3]
 
     if (action === 'extend') {
-      const cur = currentKey(c)?.expiry
-      if (cur === LIFETIME && !body.date) throw new Error('Ky klient ka licencë pa afat')
+      // Ndryshimi i afatit (më gjatë ose më shkurt). Programi te klienti e merr
+      // vetë nga interneti; çelës i ri krijohet vetëm kur kërkohet (klientë pa internet).
+      const cur = effectiveExpiry(c)
+      if (cur === LIFETIME && !body.date && !body.lifetime) throw new Error('Ky klient ka licencë pa afat. Zgjidhni "Datë tjetër…" për ta shkurtuar.')
       // zgjatja fillon nga skadimi aktual (nëse s'ka skaduar), përndryshe nga sot
       const from = cur && cur !== LIFETIME && cur > today() ? cur : today()
-      issueKey(c, resolveExpiry(body, from), body.months ? `+${body.months} muaj` : 'Zgjatje')
+      const target = resolveExpiry(body, from)
+      c.history = [...(c.history || []), { at: new Date().toISOString(), from: cur, to: target, newKey: !!body.newKey }]
+      if (body.newKey) issueKey(c, target, body.months ? `+${body.months} muaj` : 'Ndryshim afati')
+      // edhe me çelës të ri e mbajmë afatin online, që çelësat e vjetër të ndjekin të njëjtin afat
+      c.expiryOverride = target
     } else if (action === 'edit') {
       if (body.name !== undefined && cleanName(body.name) !== c.name) {
         c.name = cleanName(body.name)
@@ -281,7 +314,7 @@ async function handle(req, res) {
 
     // ndalimi/rikthimi publikohen menjëherë
     let publishError = null
-    if (action === 'stop' || action === 'resume') {
+    if (action === 'stop' || action === 'resume' || action === 'extend') {
       try { await publish(data) } catch(e) { publishError = e.message }
     }
     return send(res, 200, { ...view(data), publishError })

@@ -67,14 +67,26 @@ export default function App() {
   //  - kur aplikacioni rikthehet nga sfondi
   //  - 20 sekonda pas nisjes (PC: lista shkarkohet gjatë nisjes)
   //  - çdo minutë (kontroll lokal, pa internet)
+  // Edhe anasjelltas: kur ofruesi e zgjat ose e rikthen licencën, ekrani i
+  // licencës mbyllet vetë dhe programi vazhdon pa çelës të ri.
+  const blocked = screen === 'license' && !!expiredInfo
   useEffect(() => {
-    if (!['login', 'waiter', 'admin'].includes(screen)) return
+    if (!['login', 'waiter', 'admin'].includes(screen) && !blocked) return
     let busy = false
     async function recheck() {
       if (busy) return
       busy = true
       try {
         const result = await window.electronAPI?.checkLicense()
+        if (blocked) {
+          if (result?.valid) {
+            setLicenseInfo(result)
+            setExpiredInfo(null)
+            setScreen('login')
+          }
+          return
+        }
+        if (result?.valid) setLicenseInfo(result)
         if (result && !result.valid && (result.expired || result.revoked)) {
           setCurrentUser(null)
           setLicenseInfo(null)
@@ -95,7 +107,7 @@ export default function App() {
       clearTimeout(first)
       clearInterval(iv)
     }
-  }, [screen])
+  }, [screen, blocked])
 
   function handleLogin(employee) {
     setCurrentUser(employee)

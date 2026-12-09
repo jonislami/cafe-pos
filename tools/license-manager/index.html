@@ -170,11 +170,11 @@ function render() {
       const left = c.lifetime ? '' : c.daysLeft != null ? (c.daysLeft >= 0 ? `${c.daysLeft} ditë` : `${-c.daysLeft} ditë më parë`) : ''
       return `<tr>
         <td><div class="name">${esc(c.name)}</div><div class="meta">${esc(c.phone || '')}${c.phone && c.note ? ' · ' : ''}${esc(c.note || '')}</div></td>
-        <td class="num"><div>${fmtDate(c.expiry)}</div><div class="meta">${left}</div></td>
+        <td class="num"><div>${fmtDate(c.expiry)}</div><div class="meta">${left}${c.changedOnline ? ' · ndryshuar online' : ''}</div></td>
         <td><span class="badge ${cls}">${label}</span></td>
         <td><div class="actions">
           <button class="small" onclick="showKey(${c.id})">Çelësi</button>
-          ${c.stopped ? '' : `<button class="small" onclick="openExtend(${c.id})">Zgjat</button>`}
+          ${c.stopped ? '' : `<button class="small" onclick="openExtend(${c.id})">Afati</button>`}
           ${c.stopped
             ? `<button class="small ok" onclick="resume(${c.id})">Rikthe</button>`
             : `<button class="small danger" onclick="stop(${c.id})">Ndalo</button>`}
@@ -289,18 +289,32 @@ async function copy(id) {
 
 function openExtend(id) {
   const c = find(id)
-  dialog(`<h2>Zgjat licencën — ${esc(c.name)}</h2>
-    <p class="meta" style="margin-bottom:14px">Skadimi aktual: <b>${fmtDate(c.expiry)}</b>. Zgjatja shtohet nga ky skadim (ose nga sot, nëse ka skaduar). Klienti duhet të fusë çelësin e ri.</p>
-    <div class="field"><label>Shto</label>${durationChips('ext')}</div>
+  dialog(`<h2>Afati i licencës — ${esc(c.name)}</h2>
+    <p class="meta" style="margin-bottom:14px">Skadon tani: <b>${fmtDate(c.expiry)}</b>.
+      Muajt shtohen nga ky skadim (ose nga sot, nëse ka skaduar). Për ta <b>shkurtuar</b>, zgjidhni "Datë tjetër…".</p>
+    <div class="field"><label>Shto / ndrysho</label>${durationChips('ext')}</div>
+    <label style="display:flex; gap:8px; align-items:flex-start; font-size:13px; margin-top:6px; cursor:pointer">
+      <input type="checkbox" id="extNewKey" style="margin-top:3px">
+      <span>Krijo edhe çelës të ri <span class="meta">(vetëm për klientë pa internet; të tjerët e marrin afatin vetë brenda ~10 minutash)</span></span>
+    </label>
     <div class="err" id="eErr"></div>
-    <div class="row"><button onclick="closeDlg()">Anulo</button><button class="primary" onclick="extend(${id})">Krijo çelësin e ri</button></div>`)
+    <div class="row"><button onclick="closeDlg()">Anulo</button><button class="primary" onclick="extend(${id})">Ruaj afatin</button></div>`)
   wireChips('ext')
 }
 
 async function extend(id) {
   try {
-    state = await api('POST', `clients/${id}/extend`, readChips('ext'))
-    render(); showKey(id, 'Licenca u zgjat. Dërgojani çelësin e ri:')
+    const body = { ...readChips('ext'), newKey: $('#extNewKey').checked }
+    state = await api('POST', `clients/${id}/extend`, body)
+    render()
+    if (state.publishError) {
+      closeDlg()
+      alert('Afati u ruajt, por publikimi dështoi:\n' + state.publishError + '\n\nProvoni sërish me "Publiko tani".')
+      return
+    }
+    const c = find(id)
+    if (body.newKey) showKey(id, 'Afati u ndryshua. Dërgojani çelësin e ri:')
+    else { closeDlg(); toast(`Afati u ndryshua: ${fmtDate(c.expiry)}. Klienti nuk ka nevojë për çelës të ri.`) }
   } catch(e) { $('#eErr').textContent = e.message }
 }
 
