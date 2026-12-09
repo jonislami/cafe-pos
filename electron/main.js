@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain } = require('electron')
+const { app, BrowserWindow, ipcMain, dialog, shell } = require('electron')
 const path    = require('path')
 const fs      = require('fs')
 const db      = require('./database/db')
@@ -6,6 +6,7 @@ const license = require('./license')
 const { registerHandlers, closeStaleOrders } = require('./core/handlers.mjs')
 const tabletServer = require('./server')
 const receipt = require('./core/receipt.mjs')
+const backup  = require('./backup')
 const buildReceiptEscPos = (data, settings) => Buffer.from(receipt.buildReceiptEscPos(data, settings))
 
 // Çdo veprim regjistrohet si për dritaren e PC-së (IPC) ashtu edhe për tabletët (HTTP)
@@ -75,6 +76,9 @@ app.whenReady().then(async () => {
   }
   createWindow()
 
+  // Backup çdo orë (vetëm kur ka ndryshime)
+  try { backup.startSchedule(() => db.exportBytes()) } catch(e) { console.error('Backup schedule failed:', e) }
+
   // Lista e licencave të ndaluara: tani dhe çdo 5 minuta (kur ka internet; skedar i vogël)
   license.refreshRevoked()
   setInterval(() => license.refreshRevoked(), 5 * 60 * 1000)
@@ -94,6 +98,54 @@ app.whenReady().then(async () => {
   } catch(e) {
     console.error('Tablet server failed:', e)
   }
+})
+
+// Kopja e fundit kur mbyllet programi
+let quitBackupDone = false
+app.on('before-quit', () => {
+  if (quitBackupDone) return
+  quitBackupDone = true
+  try { backup.backupNow(() => db.exportBytes(), { reason: 'mbyllje' }) } catch(e) {}
+})
+
+// ── Backup ─────────────────────────────────────────────────────────
+// Këto kanale nuk lejohen nga tabletët (shih BLOCKED te server.js)
+ipc.handle('backup:info', () => backup.info())
+ipc.handle('backup:now', () => {
+  try {
+    const r = backup.backupNow(() => db.exportBytes(), { force: true, reason: 'manual' })
+    return { success: true, ...r }
+  } catch(e) { return { success: false, error: e.message } }
+})
+ipc.handle('backup:chooseFolder', async () => {
+  const r = await dialog.showOpenDialog(mainWindow, {
+    title: 'Zgjidhni dosjen për kopjet e databazës',
+    properties: ['openDirectory', 'createDirectory'],
+  })
+  if (r.canceled || !r.filePaths[0]) return { success: false, canceled: true }
+  backup.setFolder(r.filePaths[0])
+  try {
+    const b = backup.backupNow(() => db.exportBytes(), { force: true, reason: 'manual' })
+    return { success: !b.extraError, folder: r.filePaths[0], error: b.extraError }
+  } catch(e) { return { success: false, error: e.message } }
+})
+ipc.handle('backup:clearFolder', () => { backup.setFolder(''); return { success: true } })
+ipc.handle('backup:openFolder', (_, which) => {
+  const info = backup.info()
+  shell.openPath(which === 'extra' && info.folder ? info.folder : info.localFolder)
+  return { success: true }
+})
+ipc.handle('backup:restore', (_, name) => {
+  try {
+    const bytes = backup.readBackup(name)
+    if (bytes.subarray(0, 15).toString() !== 'SQLite format 3') throw new Error('Skedari nuk është databazë e vlefshme')
+    // ruaj gjendjen e tanishme para se ta zëvendësosh
+    backup.backupNow(() => db.exportBytes(), { force: true, reason: 'para-rikthimit' })
+    fs.writeFileSync(db.dbPath(), bytes)
+    quitBackupDone = true
+    setTimeout(() => { app.relaunch(); app.exit(0) }, 300)
+    return { success: true }
+  } catch(e) { return { success: false, error: e.message } }
 })
 
 app.on('window-all-closed', () => {

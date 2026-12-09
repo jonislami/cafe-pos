@@ -2,6 +2,7 @@ const path = require('path')
 const fs   = require('fs')
 const os   = require('os')
 const { createDatabase } = require('../core/database.mjs')
+const backup = require('../backup')
 
 let api
 
@@ -20,6 +21,8 @@ async function initialize() {
   const initSqlJs = require('sql.js')
   const SQL  = await initSqlJs()
   const file = dbPath()
+  // kopje e skedarit para se programi ta prekë (riparime, migrime)
+  backup.beforeOpen(file)
   const bytes = fs.existsSync(file) ? fs.readFileSync(file) : null
   api = createDatabase(SQL, bytes, persist)
 }
@@ -31,4 +34,6 @@ module.exports = {
   query:        (...a) => api.query(...a),
   get:          (...a) => api.get(...a),
   saveDatabase: ()     => api.saveDatabase(),
+  exportBytes:  ()     => api.exportBytes(),
+  dbPath,
 }

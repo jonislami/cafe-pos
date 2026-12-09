@@ -1437,6 +1437,7 @@ function Settings({ t }) {
             )}
           </div>
         )}
+        {getMode() === 'electron' && <BackupCard />}
         <div style={{ ...card, padding:'16px 20px', background:'#f0fdf4', border:'1px solid #bbf7d0' }}>
           <div style={{ fontSize:14, color:'#16a34a', fontWeight:600 }}>{t.dbConnected||'Database connected · Fully offline'}</div>
         </div>
@@ -1444,6 +1445,114 @@ function Settings({ t }) {
           <span style={{ fontSize:14, color:'#94a3b8' }}>CaféPOS</span>
           <span style={{ fontSize:14, color:'#94a3b8', fontWeight:600 }}>v{version}</span>
         </div>
+      </div>
+    </div>
+  )
+}
+
+// ── Backup i databazës (vetëm në PC) ────────────────────────────────
+function fmtTime(ms) {
+  if (!ms) return '—'
+  const d = new Date(ms), p = n => String(n).padStart(2, '0')
+  return `${p(d.getDate())}.${p(d.getMonth()+1)}.${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}`
+}
+function backupLabel(name) {
+  // cafepos-2026-12-09_14-05-00-nisje.db → 09.12.2026 14:05 · nisje
+  const m = name.match(/^cafepos-(\d{4})-(\d{2})-(\d{2})_(\d{2})-(\d{2})-\d{2}(?:-(.+))?\.db$/)
+  if (!m) return name
+  const why = { nisje:'në nisje', mbyllje:'në mbyllje', manual:'me dorë', 'para-rikthimit':'para rikthimit' }[m[6]] || (m[6] ? m[6] : 'automatik')
+  return `${m[3]}.${m[2]}.${m[1]} ${m[4]}:${m[5]} · ${why}`
+}
+
+function BackupCard() {
+  const [info, setInfo] = useState(null)
+  const [msg,  setMsg]  = useState(null)
+  const [sel,  setSel]  = useState('')
+  const [busy, setBusy] = useState(false)
+
+  const load = () => api('getBackupInfo').then(i => { setInfo(i || null); if (i?.backups?.[0] && !sel) setSel(i.backups[0].name) }).catch(()=>{})
+  useEffect(() => { load() }, [])
+
+  async function doNow() {
+    setBusy(true); setMsg({ ok:null, text:'Duke ruajtur...' })
+    const r = await api('backupNow').catch(e => ({ success:false, error:e?.message }))
+    setBusy(false)
+    if (!r?.success) setMsg({ ok:false, text:`Gabim: ${r?.error || 'backup dështoi'}` })
+    else if (r.extraError) setMsg({ ok:false, text:`U ruajt në PC, por jo në dosjen e zgjedhur: ${r.extraError}` })
+    else setMsg({ ok:true, text:'Kopja u ruajt ✓' })
+    load()
+  }
+  async function chooseFolder() {
+    const r = await api('chooseBackupFolder').catch(e => ({ success:false, error:e?.message }))
+    if (r?.canceled) return
+    if (r?.success) setMsg({ ok:true, text:'Dosja u zgjodh dhe kopja e parë u ruajt aty ✓' })
+    else setMsg({ ok:false, text:`Nuk u ruajt në dosjen e zgjedhur: ${r?.error || ''}` })
+    load()
+  }
+  async function clearFolder() {
+    if (!confirm('Të mos ruhen më kopje në këtë dosje? Kopjet në PC vazhdojnë.')) return
+    await api('clearBackupFolder'); load()
+  }
+  async function restore() {
+    if (!sel) return
+    if (!confirm(`Të rikthehet databaza nga kopja e\n${backupLabel(sel)}?\n\nGjithçka që është bërë pas kësaj kohe do të humbasë (gjendja e tanishme ruhet më parë si kopje "para rikthimit"). Programi do të rinisë.`)) return
+    const r = await api('restoreBackup', sel).catch(e => ({ success:false, error:e?.message }))
+    if (r?.success) setMsg({ ok:true, text:'Databaza u rikthye. Programi po riniset...' })
+    else setMsg({ ok:false, text:`Gabim: ${r?.error || 'rikthimi dështoi'}` })
+  }
+
+  if (!info) return null
+  return (
+    <div style={{ ...card, padding:26 }}>
+      <div style={{ fontSize:15, fontWeight:700, color:'#0f172a', marginBottom:8 }}>💾 Backup i të dhënave</div>
+      <div style={{ fontSize:12, color:'#64748b', marginBottom:18, lineHeight:1.6 }}>
+        Programi ruan vetë një kopje të databazës kur hapet, çdo orë (nëse ka ndryshime) dhe kur mbyllet. Mbahen të gjitha kopjet e 3 ditëve të fundit dhe një kopje për çdo ditë deri në 2 muaj.
+        Për siguri më të madhe zgjidhni edhe një dosje në USB ose në Google Drive / OneDrive, që kopjet të mos jenë vetëm në këtë kompjuter.
+      </div>
+
+      <div style={{ display:'flex', flexDirection:'column', gap:18 }}>
+        <div>
+          <span style={lbl}>Kopja e fundit</span>
+          <div style={{ fontSize:15, fontWeight:700, color: info.lastBackup ? '#0f172a' : '#dc2626' }}>
+            {info.lastBackup ? fmtTime(info.lastBackup) : 'Ende asnjë kopje'}
+          </div>
+        </div>
+
+        <div>
+          <span style={lbl}>Dosja shtesë (USB / Google Drive / OneDrive)</span>
+          {info.folder ? (
+            <div style={{ display:'flex', gap:10, alignItems:'center', flexWrap:'wrap' }}>
+              <div style={{ flex:1, minWidth:200, fontSize:13, fontFamily:'"DM Mono",monospace', color:'#0f172a', wordBreak:'break-all' }}>{info.folder}</div>
+              <Btn variant="secondary" onClick={() => api('openBackupFolder', 'extra')} style={{ padding:'8px 14px', fontSize:12 }}>Hap</Btn>
+              <Btn variant="secondary" onClick={chooseFolder} style={{ padding:'8px 14px', fontSize:12 }}>Ndrysho</Btn>
+              <Btn variant="secondary" onClick={clearFolder} style={{ padding:'8px 14px', fontSize:12 }}>Hiq</Btn>
+            </div>
+          ) : (
+            <Btn variant="secondary" onClick={chooseFolder} style={{ padding:'10px 18px', fontSize:13 }}>Zgjidh dosjen…</Btn>
+          )}
+          {info.folder && info.lastExtraError && (
+            <div style={{ fontSize:12, color:'#dc2626', marginTop:6 }}>Kopja e fundit nuk u ruajt në këtë dosje (ndoshta USB nuk është futur): {info.lastExtraError}</div>
+          )}
+        </div>
+
+        <div>
+          <span style={lbl}>Rikthe të dhënat nga një kopje</span>
+          <div style={{ display:'flex', gap:10, flexWrap:'wrap' }}>
+            <select style={{ ...inp, flex:1, minWidth:220 }} value={sel} onChange={e => setSel(e.target.value)}>
+              {info.backups.length === 0 && <option value="">— Nuk ka kopje —</option>}
+              {info.backups.map(b => (
+                <option key={b.name} value={b.name}>{backupLabel(b.name)} ({Math.round(b.size/1024)} KB)</option>
+              ))}
+            </select>
+            <Btn variant="danger" onClick={restore} style={{ padding:'10px 16px', fontSize:13 }}>Rikthe</Btn>
+          </div>
+        </div>
+      </div>
+
+      <div style={{ marginTop:22, paddingTop:20, borderTop:'1px solid #f1f5f9', display:'flex', alignItems:'center', gap:14, flexWrap:'wrap' }}>
+        <Btn onClick={doNow} style={{ padding:'12px 24px', fontSize:14, opacity: busy ? 0.6 : 1 }}>Ruaj kopje tani</Btn>
+        <Btn variant="secondary" onClick={() => api('openBackupFolder', 'local')} style={{ padding:'12px 18px', fontSize:13 }}>Hap dosjen e kopjeve</Btn>
+        {msg && <span style={{ fontSize:13, fontWeight:600, color: msg.ok===null ? '#64748b' : msg.ok ? '#16a34a' : '#dc2626' }}>{msg.text}</span>}
       </div>
     </div>
   )

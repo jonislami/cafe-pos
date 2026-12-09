@@ -12,7 +12,10 @@ const CODE_KEY = 'tablet_code'
 
 // Këto nuk lejohen nga tableti. Licenca mund të aktivizohet edhe nga tableti
 // (vlen për PC-në), sepse pranohet vetëm një çelës i nënshkruar saktë.
-const BLOCKED = new Set(['server:info', 'server:newCode', 'db:query', 'db:run', 'db:get'])
+const BLOCKED = new Set([
+  'server:info', 'server:newCode', 'db:query', 'db:run', 'db:get',
+  'backup:info', 'backup:now', 'backup:chooseFolder', 'backup:clearFolder', 'backup:openFolder', 'backup:restore',
+])
 
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css',

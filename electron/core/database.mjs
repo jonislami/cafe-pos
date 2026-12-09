@@ -318,10 +318,44 @@ export function createDatabase(SQL, bytes, persist) {
   }
 
 
+  // Riparim një-herësh i artikujve të porosive që u ruajtën me order_id = 0
+  // (gabim i versioneve para 2.7: numri i porosisë së re lexohej si 0).
+  // Shumica janë kopje të vjetra që zëvendësoheshin në ruajtjen tjetër; por
+  // porositë e përfunduara që mbetën pa artikuj i marrin prapë, kur një artikull
+  // i vetëm përputhet saktë me totalin.
+  function repairOrphanItems() {
+    const done = db.exec("SELECT value FROM settings WHERE key = 'repair_orphan_items_v1'")
+    if (done[0]?.values?.length) return
+    const all = (sql) => { const r = db.exec(sql); return r[0] ? r[0].values : [] }
+    const orphans = all(`SELECT id, quantity * price FROM order_items
+                         WHERE order_id IS NULL OR order_id NOT IN (SELECT id FROM orders)
+                         ORDER BY id`)
+    const used = new Set()
+    let relinked = 0
+    const empty = all(`SELECT id, total FROM orders
+                       WHERE status = 'completed' AND id NOT IN
+                         (SELECT order_id FROM order_items WHERE order_id IS NOT NULL)
+                       ORDER BY id`)
+    for (const [orderId, total] of empty) {
+      const match = orphans.filter(([id, sum]) => !used.has(id) && Math.abs(sum - total) < 0.005)
+      if (match.length !== 1) continue
+      used.add(match[0][0])
+      db.run('UPDATE order_items SET order_id = ? WHERE id = ?', [orderId, match[0][0]])
+      relinked++
+    }
+    db.run(`DELETE FROM order_items
+            WHERE order_id IS NULL OR order_id NOT IN (SELECT id FROM orders)`)
+    const removed = db.getRowsModified()
+    db.run(`INSERT OR REPLACE INTO settings (key, value) VALUES ('repair_orphan_items_v1', ?)`,
+           [`relinked=${relinked};removed=${removed}`])
+    if (relinked || removed) console.log(`Order items repaired: ${relinked} relinked, ${removed} removed`)
+  }
+
   createTables()
   runMigrations()
   seedData()
+  try { repairOrphanItems() } catch(e) { console.error('Repair orphan items failed:', e) }
   saveDatabase()
 
-  return { run, runBatch, query, get, saveDatabase }
+  return { run, runBatch, query, get, saveDatabase, exportBytes: () => db.export() }
 }

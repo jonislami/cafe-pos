@@ -110,5 +110,11 @@ getPrinters:  ()            => ipcRenderer.invoke('print:list'),
 // Tabletët (serveri WiFi)
 getServerInfo:  () => ipcRenderer.invoke('server:info'),
 newServerCode:  () => ipcRenderer.invoke('server:newCode'),
+getBackupInfo:      ()     => ipcRenderer.invoke('backup:info'),
+backupNow:          ()     => ipcRenderer.invoke('backup:now'),
+chooseBackupFolder: ()     => ipcRenderer.invoke('backup:chooseFolder'),
+clearBackupFolder:  ()     => ipcRenderer.invoke('backup:clearFolder'),
+openBackupFolder:   (w)    => ipcRenderer.invoke('backup:openFolder', w),
+restoreBackup:      (name) => ipcRenderer.invoke('backup:restore', name),
 
 })
