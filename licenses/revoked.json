@@ -1,8 +1,8 @@
 {
   "revoked": [],
   "expiry": {
-    "7ca96542e686cf77023642ac972a66251844bee82d1a21cc466c933644020163": "2026-12-10",
-    "a6700261cacac503362bb0be862442420df211eb71f3ce4b1fe235bb2a76e725": "2026-12-10"
+    "7ca96542e686cf77023642ac972a66251844bee82d1a21cc466c933644020163": "9999-12-31",
+    "a6700261cacac503362bb0be862442420df211eb71f3ce4b1fe235bb2a76e725": "9999-12-31"
   },
-  "sig": "JVCs8sLDzQUni7zkANXdMUPNyFm2Do/bdmGcjOxuw8GhxuXXPcJqhEF4SjBdj0JMMxyHMRoDP1lyATxnAQqsBw=="
+  "sig": "s7hIZ9rYt75k3Hvh1tWuNqxgtZTHNHRzP88QwbApCAtbHn0B8RiqvxZdUsYe/cccsdHCAKv3xfnllfT8tZfdBg=="
 }
