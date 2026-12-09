@@ -4,8 +4,9 @@ import { useWidth } from '../platform/fit'
 import { eur, hhmm, dateTime } from '../format'
 import Icon from '../ui/Icon'
 import { useLang } from '../lang/LangContext'
-import { getMode } from '../platform'
+import { getMode, connectedToTablet } from '../platform'
 import { hasBluetooth, getBtConfig, saveBtConfig, listPairedPrinters, printBluetooth, TEST_RECEIPT } from '../platform/bluetooth'
+import { setPhoneServerEnabled } from '../platform/phoneServer'
 
 const api = (fn, ...args) => {
   if (!window.electronAPI) return Promise.resolve(null)
@@ -1508,7 +1509,7 @@ function Settings({ t }) {
           </div>
         </div>
         {hasBluetooth() && <TabletPrinterCard form={form} setForm={setForm} t={t} />}
-        {getMode() !== 'local' && (
+        {getMode() !== 'local' && !connectedToTablet() && (
         <div style={{ ...card, padding:26 }}>
           <div style={{ fontSize:15, fontWeight:700, color:'#202A30', marginBottom:22 }}>
             {getMode() === 'remote' ? 'Printeri i kompjuterit (PC)' : (t.printer||'Printer')}
@@ -1551,7 +1552,10 @@ function Settings({ t }) {
           </div>
         </div>
         )}
-        {server && (
+        {server && server.local && (
+          <PhoneServerCard server={server} setServer={setServer} onNewCode={handleNewCode} />
+        )}
+        {server && !server.local && (
           <div style={{ ...card, padding:26 }}>
             <div style={{ fontSize:15, fontWeight:700, color:'#202A30', marginBottom:10 }}>{t.tabletsTitle||'Tablets'}</div>
             {server.running ? (
@@ -1590,6 +1594,76 @@ function Settings({ t }) {
           <span style={{ fontSize:14, color:'#6B7A82', fontWeight:600 }}>v{version}</span>
         </div>
       </div>
+    </div>
+  )
+}
+
+// ── Tableti i pavarur si server për telefonat e kamarierëve ──────────
+function PhoneServerCard({ server, setServer, onNewCode }) {
+  const [busy, setBusy] = useState(false)
+  const on = !!server.enabled
+
+  async function toggle() {
+    setBusy(true)
+    try {
+      await setPhoneServerEnabled(!on)
+      const i = await api('getServerInfo').catch(() => null)
+      if (i) setServer(i)
+    } finally { setBusy(false) }
+  }
+
+  const mono = { fontFamily:'"DM Mono",ui-monospace,monospace' }
+  return (
+    <div style={{ ...card, padding:26 }}>
+      <div style={{ display:'flex', alignItems:'flex-start', justifyContent:'space-between', gap:16, flexWrap:'wrap' }}>
+        <div style={{ flex:'1 1 260px', minWidth:0 }}>
+          <div style={{ fontSize:15, fontWeight:700, color:C.text, marginBottom:6 }}>Telefonat e kamarierëve</div>
+          <div style={{ fontSize:13, color:C.text2, lineHeight:1.6 }}>
+            Telefonat në të njëjtin WiFi lidhen me këtë tablet si me kompjuterin. Porositë ruhen këtu dhe printohen në printerin e tabletit.
+          </div>
+        </div>
+        <button type="button" role="switch" aria-checked={on} onClick={toggle} disabled={busy}
+          style={{ display:'flex', alignItems:'center', gap:10, minHeight:44, padding:'8px 14px', borderRadius:12,
+            border:`1px solid ${on ? C.primary : C.line}`, background: on ? C.primarySoft : C.surface,
+            color: on ? C.primary : C.text2, fontWeight:600, fontSize:14, cursor: busy ? 'default' : 'pointer', fontFamily:'inherit' }}>
+          <span style={{ width:40, height:24, borderRadius:12, background: on ? C.primary : '#C5CED2', position:'relative', transition:'background .15s', flexShrink:0 }}>
+            <span style={{ position:'absolute', top:3, left: on ? 19 : 3, width:18, height:18, borderRadius:'50%', background:'#fff', transition:'left .15s' }}/>
+          </span>
+          {on ? 'Ndezur' : 'Fikur'}
+        </button>
+      </div>
+
+      {on && server.running && (
+        <>
+          <div style={{ fontSize:13, color:C.text2, margin:'18px 0 12px', lineHeight:1.6 }}>
+            Te telefoni zgjidhni “Lidhu me kompjuterin” dhe shkruani:
+          </div>
+          <div style={{ display:'flex', gap:14, flexWrap:'wrap' }}>
+            <div style={{ flex:1, minWidth:200 }}>
+              <span style={lbl}>Adresa e tabletit</span>
+              {(server.addresses.length ? server.addresses : ['—']).map(a => (
+                <div key={a} style={{ fontSize:20, fontWeight:700, color:C.text, ...mono }}>{a}</div>
+              ))}
+            </div>
+            <div style={{ flex:1, minWidth:160 }}>
+              <span style={lbl}>Kodi i lidhjes</span>
+              <div style={{ fontSize:24, fontWeight:700, color:C.primary, letterSpacing:'0.2em', ...mono }}>{server.code}</div>
+            </div>
+          </div>
+          {!server.addresses.length && (
+            <div style={{ marginTop:12, fontSize:13, color:C.warn }}>Tableti nuk është në WiFi. Lidheni me WiFi-n e lokalit ose ndizni hotspot-in e tabletit.</div>
+          )}
+          <div style={{ marginTop:18, paddingTop:16, borderTop:`1px solid ${C.lineSoft}`, display:'flex', alignItems:'center', gap:14, flexWrap:'wrap' }}>
+            <Btn onClick={onNewCode} style={{ padding:'10px 20px', fontSize:13, background:C.text2 }}>Kod i ri</Btn>
+            <span style={{ fontSize:12, color:C.muted, lineHeight:1.5 }}>Mbajeni aplikacionin të hapur dhe tabletin në karikues. Kur aplikacioni mbyllet, telefonat shkëputen.</span>
+          </div>
+        </>
+      )}
+      {on && !server.running && (
+        <div style={{ marginTop:16, fontSize:13, color:C.danger }}>
+          Lidhja për telefonat nuk u nis{server.error ? `: ${server.error}` : '.'}
+        </div>
+      )}
     </div>
   )
 }
@@ -1748,7 +1822,7 @@ function TabletPrinterCard({ form, setForm, t }) {
           <div>
             <span style={lbl}>Kuponët e këtij tableti printohen në</span>
             <select style={inp} value={cfg.target || 'pc'} onChange={e => update({ target: e.target.value })}>
-              <option value="pc">Printerin e kompjuterit (PC)</option>
+              <option value="pc">{connectedToTablet() ? 'Printerin e tabletit të banakut' : 'Printerin e kompjuterit (PC)'}</option>
               <option value="bluetooth">Printerin Bluetooth të tabletit</option>
             </select>
           </div>

@@ -16,6 +16,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         registerPlugin(BluetoothPrinterPlugin.class);
+        registerPlugin(PhoneServerPlugin.class);
         // Telefoni dhe tableti rrotullohen lirisht (respektohet bllokimi i rrotullimit
         // nga përdoruesi). Pamja përshtatet me gjerësinë; porosia nuk humbet sepse
         // aktiviteti nuk rikrijohet (configChanges në AndroidManifest).

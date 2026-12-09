@@ -46,7 +46,7 @@ export function createRemoteAPI(baseUrl, code) {
       })
     } catch(e) {
       emitConnection(false)
-      throw new Error('Nuk ka lidhje me kompjuterin')
+      throw new Error('Nuk ka lidhje me kompjuterin ose tabletin e banakut')
     } finally { t.done() }
 
     emitConnection(true)

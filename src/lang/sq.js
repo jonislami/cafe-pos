@@ -324,7 +324,7 @@ export default {
   devLocalDesc:    'Punon pa kompjuter, me të dhënat e veta. Të dhënat nuk sinkronizohen me PC-në.',
   devAddress:      'Adresa e kompjuterit',
   devCode:         'Kodi i lidhjes',
-  devHelp:         'Adresën dhe kodin i gjeni në PC: Admin → Cilësimet → Tabletët.',
+  devHelp:         'Adresën dhe kodin i gjeni në PC ose te tableti i banakut: Admin → Cilësimet.',
   devConnect:      'Lidhu',
   devConnecting:   'Duke u lidhur...',
   devNoServer:     'Nuk u gjet CaféPOS në këtë adresë. Kontrolloni që PC-ja është ndezur, programi është hapur dhe tableti është në të njëjtin WiFi.',
@@ -341,7 +341,7 @@ export default {
   tabletsAddress:  'Adresa',
   tabletsCode:     'Kodi i lidhjes',
   tabletsNewCode:  'Kod i ri',
-  tabletsNewCodeConfirm: 'Të krijohet kod i ri? Tabletët e lidhur do duhet ta shkruajnë kodin e ri.',
+  tabletsNewCodeConfirm: 'Të krijohet kod i ri? Pajisjet e lidhura do duhet ta shkruajnë kodin e ri.',
   tabletsOff:      'Serveri për tabletë nuk punon (porta 3939 mund të jetë e zënë).',
   tabletsFirewall: 'Nëse tableti nuk lidhet, lejoni CaféPOS në Windows Firewall (rrjet privat).',
 

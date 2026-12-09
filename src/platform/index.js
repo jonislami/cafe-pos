@@ -28,6 +28,12 @@ export function servedFromPc() {
 let mode = null
 export function getMode() { return mode }
 
+// I lidhur me tabletin e banakut (jo me PC-në)?
+export function connectedToTablet() {
+  const cfg = getDeviceConfig()
+  return mode === 'remote' && cfg?.host === 'tablet'
+}
+
 export async function initPlatform() {
   if (window.electronAPI) return (mode = 'electron')
 

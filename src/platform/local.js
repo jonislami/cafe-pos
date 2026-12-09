@@ -6,6 +6,8 @@ import { createDatabase } from '../../electron/core/database.mjs'
 import { registerHandlers, closeStaleOrders } from '../../electron/core/handlers.mjs'
 import { CHANNELS } from './channels'
 import * as license from './license-web'
+import { installPhoneServer } from './phoneServer'
+import { getBtConfig, printBluetooth, hasBluetooth } from './bluetooth'
 
 const IDB_NAME = 'cafepos'
 const IDB_STORE = 'files'
@@ -82,11 +84,22 @@ export async function createLocalAPI() {
   ipc.handle('license:check',    ()       => license.checkLicense())
   ipc.handle('license:activate', (_, key) => license.saveLicense(key))
   ipc.handle('license:info',     ()       => license.getLicenseInfo())
-  ipc.handle('print:receipt',    ()       => ({ success: false, error: NOT_SUPPORTED }))
+  // Printimi në printerin Bluetooth të tabletit. E përdorin edhe telefonat e
+  // kamarierëve të lidhur me këtë tablet (porosia printohet te banaku).
+  ipc.handle('print:receipt', async (_, data) => {
+    if (!hasBluetooth()) return { success: false, error: NOT_SUPPORTED }
+    const cfg = getBtConfig()
+    if (!cfg?.address) return { success: false, error: 'Tableti nuk ka printer Bluetooth të zgjedhur (Admin → Cilësimet → Printeri i tabletit)' }
+    try {
+      const settings = (await handlers['settings:get']?.({ local: true })) || {}
+      return await printBluetooth(cfg.address, data, settings)
+    } catch(e) {
+      return { success: false, error: e?.message || String(e) }
+    }
+  })
   ipc.handle('print:test',       ()       => ({ success: false, error: NOT_SUPPORTED }))
   ipc.handle('print:list',       ()       => [])
-  ipc.handle('server:info',      ()       => null)
-  ipc.handle('server:newCode',   ()       => null)
+  installPhoneServer(ipc, handlers, db)
 
   const api = {}
   for (const [name, channel] of Object.entries(CHANNELS)) {

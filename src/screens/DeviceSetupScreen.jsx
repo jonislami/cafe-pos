@@ -52,8 +52,9 @@ export default function DeviceSetupScreen() {
     setBusy(true)
     try {
       try { await pingServer(url) } catch(e) { setError(t.devNoServer || 'CaféPOS was not found at this address.'); return }
-      try { await testConnection(url, code) } catch(e) { setError(t.devBadCode || 'Wrong connection code.'); return }
-      saveDeviceConfig({ mode:'remote', url, code })
+      let info
+      try { info = await testConnection(url, code) } catch(e) { setError(t.devBadCode || 'Wrong connection code.'); return }
+      saveDeviceConfig({ mode:'remote', url, code, host: info?.host === 'tablet' ? 'tablet' : 'pc' })
       location.reload()
     } finally { setBusy(false) }
   }
